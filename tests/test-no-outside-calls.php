@@ -79,7 +79,9 @@ class Test_No_Outside_Calls extends WP_UnitTestCase {
 		Plugin::activate();
 		Plugin::boot();
 		do_action( 'init' );
-		do_action( 'admin_menu' );
+		// Core's admin_menu and admin_init need a real admin request around them,
+		// so call the plugin's own admin callbacks directly.
+		Admin_Page::add_menu();
 
 		ob_start();
 		Admin_Page::render();
