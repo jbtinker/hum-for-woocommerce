@@ -1,0 +1,20 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+
+# Left out of hum-for-woocommerce.zip (git archive). The zip is only the plugin:
+# no tests, CI, tools, docs or development files.
+/.claude export-ignore
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/bin export-ignore
+/tests export-ignore
+/tools export-ignore
+/CLAUDE.md export-ignore
+/README.md export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+/phpcs.xml.dist export-ignore
+/phpunit.xml.dist export-ignore
