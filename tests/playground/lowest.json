@@ -17,8 +17,24 @@
 			}
 		},
 		{
-			"step": "activatePlugin",
-			"pluginPath": "hum-for-woocommerce/hum-for-woocommerce.php"
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "bundled",
+				"path": "/hum-for-woocommerce.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "bundled",
+				"path": "/hum-test-payment.zip"
+			},
+			"options": {
+				"activate": true
+			}
 		}
 	]
 }

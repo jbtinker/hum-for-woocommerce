@@ -54,4 +54,8 @@ mkdir -p build/unpacked build/test-payment-unpacked
 unzip -q "$ZIP" -d build/unpacked
 unzip -q build/hum-test-payment.zip -d build/test-payment-unpacked
 
+# Playground blueprints next to the zips, so Playground installs exactly the zip
+# (mounting a folder fails on Windows drives).
+cp tests/playground/*.json build/
+
 echo "Built $ZIP ($(wc -l <<< "$LIST") entries) and build/hum-test-payment.zip"
