@@ -24,16 +24,54 @@ require_once $hum_tests_dir . '/includes/functions.php';
 
 /**
  * The plugin as WordPress would load it: from wp-content/plugins when CI has
- * linked it there, so WooCommerce sees its real basename.
+ * copied it there, so WooCommerce sees its real basename.
  */
 function hum_tests_plugin_file() {
 	$installed = WP_PLUGIN_DIR . '/hum-for-woocommerce/hum-for-woocommerce.php';
 	return file_exists( $installed ) ? $installed : dirname( __DIR__ ) . '/hum-for-woocommerce.php';
 }
 
+/*
+ * Outside calls the plugin's own code made. The watcher runs from before the
+ * plugin loads to the end of the run, and stops every call so no test reaches
+ * the internet. Test_No_Outside_Calls checks it.
+ */
+$GLOBALS['hum_tests_plugin_calls'] = array();
+
+/**
+ * Records a call if the plugin's code (not its tests) made it, and answers it.
+ *
+ * @param false|array $preempt Whether to stop the call.
+ * @param array       $args    Request arguments.
+ * @param string      $url     Address.
+ * @return array A fake answer.
+ */
+function hum_tests_watch_http( $preempt, $args, $url ) {
+	$plugin_dir = wp_normalize_path( dirname( hum_tests_plugin_file() ) ) . '/';
+
+	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace
+		$file = isset( $frame['file'] ) ? wp_normalize_path( $frame['file'] ) : '';
+		if ( 0 === strpos( $file, $plugin_dir ) && false === strpos( $file, $plugin_dir . 'tests/' ) ) {
+			$GLOBALS['hum_tests_plugin_calls'][] = $url;
+			break;
+		}
+	}
+
+	return array(
+		'headers'  => array(),
+		'body'     => '',
+		'response' => array(
+			'code'    => 200,
+			'message' => 'OK',
+		),
+		'cookies'  => array(),
+	);
+}
+
 tests_add_filter(
 	'muplugins_loaded',
 	function () {
+		add_filter( 'pre_http_request', 'hum_tests_watch_http', 1, 3 );
 		require_once WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
 		require_once hum_tests_plugin_file();
 	}
@@ -48,3 +86,6 @@ tests_add_filter(
 );
 
 require $hum_tests_dir . '/includes/bootstrap.php';
+
+// What loading WordPress, WooCommerce and the plugin (init included) sent.
+$GLOBALS['hum_tests_calls_while_loading'] = $GLOBALS['hum_tests_plugin_calls'];
