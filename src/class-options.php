@@ -45,18 +45,42 @@ class Options {
 
 	/**
 	 * The Hum this shop talks to: app.simplyhum.com, or HUM_FOR_WOOCOMMERCE_URL
-	 * from wp-config.php for a test shop.
+	 * from wp-config.php for a test shop. The address must be https, so order
+	 * data never travels in plain text; http is allowed only on a shop whose
+	 * environment type is "local".
 	 *
-	 * @return string Without a trailing slash.
+	 * A constant that is set but not allowed gives an empty string, never the
+	 * live app, so a mistyped test shop can't send to real Hum.
+	 *
+	 * @return string Without a trailing slash, or '' when HUM_FOR_WOOCOMMERCE_URL isn't allowed.
 	 */
 	public static function hum_url() {
-		if ( defined( 'HUM_FOR_WOOCOMMERCE_URL' ) ) {
-			$url = esc_url_raw( (string) constant( 'HUM_FOR_WOOCOMMERCE_URL' ), array( 'https', 'http' ) );
-			if ( '' !== $url ) {
-				return untrailingslashit( $url );
-			}
+		return self::resolve_hum_url(
+			defined( 'HUM_FOR_WOOCOMMERCE_URL' ) ? (string) constant( 'HUM_FOR_WOOCOMMERCE_URL' ) : null,
+			wp_get_environment_type()
+		);
+	}
+
+	/**
+	 * The rule behind hum_url(), on its own so it can be tested.
+	 *
+	 * @param string|null $configured  HUM_FOR_WOOCOMMERCE_URL, or null when it isn't set.
+	 * @param string      $environment wp_get_environment_type().
+	 * @return string
+	 */
+	public static function resolve_hum_url( $configured, $environment ) {
+		if ( null === $configured ) {
+			return self::DEFAULT_HUM_URL;
 		}
 
-		return self::DEFAULT_HUM_URL;
+		$protocols = 'local' === $environment ? array( 'https', 'http' ) : array( 'https' );
+		$parts     = wp_parse_url( trim( $configured ) );
+
+		// The scheme must be written out: esc_url_raw() would add one to a bare value.
+		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) || ! in_array( strtolower( $parts['scheme'] ), $protocols, true ) ) {
+			return '';
+		}
+
+		return untrailingslashit( esc_url_raw( trim( $configured ), $protocols ) );
 	}
 }

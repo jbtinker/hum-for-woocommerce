@@ -17,9 +17,9 @@ defined( 'ABSPATH' ) || exit;
 class Plugin {
 
 	/**
-	 * What stopped the plugin starting, if anything.
+	 * What stopped the plugin starting, if anything (from Requirements::problems()).
 	 *
-	 * @var string[]
+	 * @var array[]
 	 */
 	private static $problems = array();
 
@@ -45,7 +45,7 @@ class Plugin {
 	/**
 	 * Starts the plugin, or only adds the notice when something is missing.
 	 *
-	 * @param string[] $problems From Requirements::problems().
+	 * @param array[] $problems From Requirements::problems().
 	 * @return void
 	 */
 	public static function start( $problems ) {
@@ -86,7 +86,7 @@ class Plugin {
 		echo '<div class="notice notice-error"><p><strong>';
 		echo esc_html__( 'Hum for WooCommerce isn\'t running.', 'hum-for-woocommerce' );
 		echo '</strong> ';
-		echo esc_html( implode( ' ', self::$problems ) );
+		echo esc_html( implode( ' ', array_map( array( Requirements::class, 'message' ), self::$problems ) ) );
 		echo '</p></div>';
 	}
 

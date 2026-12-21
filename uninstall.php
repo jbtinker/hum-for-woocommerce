@@ -21,7 +21,14 @@ function hum_for_woocommerce_delete_options() {
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $hum_for_woocommerce_site_id ) {
+	// number 0 means every site (the default stops at 100).
+	$hum_for_woocommerce_sites = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
+	foreach ( $hum_for_woocommerce_sites as $hum_for_woocommerce_site_id ) {
 		switch_to_blog( $hum_for_woocommerce_site_id );
 		hum_for_woocommerce_delete_options();
 		restore_current_blog();

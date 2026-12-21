@@ -7,6 +7,13 @@
 	},
 	"steps": [
 		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"HUM_TEST_PAYMENT_ALLOWED": true,
+				"WP_ENVIRONMENT_TYPE": "local"
+			}
+		},
+		{
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "url",

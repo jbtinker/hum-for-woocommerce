@@ -32,15 +32,30 @@ class Test_Requirements extends WP_UnitTestCase {
 	public function test_missing_woocommerce_is_a_problem() {
 		$problems = Requirements::problems( '8.4.0', '7.2', null );
 		$this->assertCount( 1, $problems );
-		$this->assertStringContainsString( 'WooCommerce', $problems[0] );
+		$this->assertSame( 'woocommerce_missing', $problems[0]['what'] );
+		$this->assertStringContainsString( 'isn\'t active', Requirements::message( $problems[0] ) );
 	}
 
 	public function test_old_versions_are_each_a_problem() {
 		$problems = Requirements::problems( '7.3.33', '6.9', '10.9.0' );
-		$this->assertCount( 3, $problems );
-		$this->assertStringContainsString( 'PHP 7.4', $problems[0] );
-		$this->assertStringContainsString( 'WordPress 7.0', $problems[1] );
-		$this->assertStringContainsString( 'WooCommerce 11.0', $problems[2] );
+		$this->assertSame( array( 'php', 'wp_core', 'woocommerce' ), wp_list_pluck( $problems, 'what' ) );
+		$this->assertStringContainsString( 'PHP 7.4 or later. This site runs PHP 7.3.33', Requirements::message( $problems[0] ) );
+		$this->assertStringContainsString( 'WordPress 7.0 or later. This site runs WordPress 6.9', Requirements::message( $problems[1] ) );
+		$this->assertStringContainsString( 'WooCommerce 11.0 or later. This site runs WooCommerce 10.9.0', Requirements::message( $problems[2] ) );
+	}
+
+	public function test_checking_versions_translates_nothing() {
+		$translated = 0;
+		$count      = function ( $translation ) use ( &$translated ) {
+			++$translated;
+			return $translation;
+		};
+		add_filter( 'gettext', $count );
+
+		Requirements::problems( '7.3.33', '6.9', null );
+
+		remove_filter( 'gettext', $count );
+		$this->assertSame( 0, $translated, 'problems() runs before init, so it must not call __().' );
 	}
 
 	public function test_it_runs_on_this_site() {

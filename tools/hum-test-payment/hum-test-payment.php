@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:          Hum test payment
- * Description:          FOR TEST SHOPS ONLY. A WooCommerce payment method that marks every order paid without taking any money. Never install it on a real shop.
+ * Description:          FOR TEST SHOPS ONLY. A WooCommerce payment method that marks every order paid without taking any money. It stays off unless wp-config.php has define( 'HUM_TEST_PAYMENT_ALLOWED', true ). Never install it on a real shop.
  * Version:              0.1.0
  * Requires at least:    7.0
  * Requires PHP:         7.4
@@ -32,10 +32,34 @@ add_action(
 	}
 );
 
+/**
+ * Whether this shop has said, in wp-config.php, that it is a test shop:
+ * define( 'HUM_TEST_PAYMENT_ALLOWED', true );
+ * Without it the payment method never appears, so installing this plugin on a
+ * real shop by mistake can't let anyone check out for free.
+ *
+ * @return bool
+ */
+function hum_test_payment_allowed() {
+	return defined( 'HUM_TEST_PAYMENT_ALLOWED' ) && true === constant( 'HUM_TEST_PAYMENT_ALLOWED' );
+}
+
+add_action(
+	'admin_notices',
+	function () {
+		if ( hum_test_payment_allowed() || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p>';
+		echo esc_html__( 'Hum test payment is off. It is for test shops only: add define( \'HUM_TEST_PAYMENT_ALLOWED\', true ); to wp-config.php to switch it on, or delete this plugin.', 'hum-test-payment' );
+		echo '</p></div>';
+	}
+);
+
 add_action(
 	'plugins_loaded',
 	function () {
-		if ( ! class_exists( 'WC_Payment_Gateway' ) ) {
+		if ( ! hum_test_payment_allowed() || ! class_exists( 'WC_Payment_Gateway' ) ) {
 			return;
 		}
 
@@ -55,6 +79,9 @@ add_action(
 add_action(
 	'woocommerce_blocks_payment_method_type_registration',
 	function ( $registry ) {
+		if ( ! hum_test_payment_allowed() ) {
+			return;
+		}
 		require_once __DIR__ . '/class-hum-test-payment-blocks.php';
 		$registry->register( new Hum_Test_Payment_Blocks() );
 	}

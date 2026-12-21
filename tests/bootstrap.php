@@ -39,7 +39,23 @@ function hum_tests_plugin_file() {
 $GLOBALS['hum_tests_plugin_calls'] = array();
 
 /**
- * Records a call if the plugin's code (not its tests) made it, and answers it.
+ * Whether a file is the plugin's own shipped code (the main file, uninstall.php
+ * or src/), not its tests or the tools in vendor/.
+ *
+ * @param string $file A file path.
+ * @return bool
+ */
+function hum_tests_is_plugin_code( $file ) {
+	$plugin_dir = wp_normalize_path( dirname( hum_tests_plugin_file() ) ) . '/';
+	$file       = wp_normalize_path( (string) $file );
+
+	return 0 === strpos( $file, $plugin_dir . 'src/' )
+		|| $plugin_dir . 'hum-for-woocommerce.php' === $file
+		|| $plugin_dir . 'uninstall.php' === $file;
+}
+
+/**
+ * Records a call if the plugin's code made it, and answers it.
  *
  * @param false|array $preempt Whether to stop the call.
  * @param array       $args    Request arguments.
@@ -47,11 +63,8 @@ $GLOBALS['hum_tests_plugin_calls'] = array();
  * @return array A fake answer.
  */
 function hum_tests_watch_http( $preempt, $args, $url ) {
-	$plugin_dir = wp_normalize_path( dirname( hum_tests_plugin_file() ) ) . '/';
-
 	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace
-		$file = isset( $frame['file'] ) ? wp_normalize_path( $frame['file'] ) : '';
-		if ( 0 === strpos( $file, $plugin_dir ) && false === strpos( $file, $plugin_dir . 'tests/' ) ) {
+		if ( isset( $frame['file'] ) && hum_tests_is_plugin_code( $frame['file'] ) ) {
 			$GLOBALS['hum_tests_plugin_calls'][] = $url;
 			break;
 		}

@@ -30,7 +30,7 @@ The plugin works with WooCommerce's new order storage (HPOS) and the block check
 
 This plugin connects your shop to Hum (https://app.simplyhum.com), run by Simply Hum Pty Ltd.
 
-Nothing is sent to Hum until you click **Connect to Hum** on the **WooCommerce > Hum** page. After you connect, the plugin will send Hum your shop's paid orders (the items, prices, the shopper's name, delivery address, email and phone) so Hum can pick, pack and dispatch them, and Hum will send back dispatch, tracking and stock levels.
+This version sends nothing to Hum. A later version adds a **Connect to Hum** button on the **WooCommerce > Hum** page, and nothing will be sent until you click it. After you connect, the plugin will send Hum your shop's paid orders (the items, prices, the shopper's name, delivery address, email and phone) so Hum can pick, pack and dispatch them, and Hum will send back dispatch, tracking and stock levels.
 
 * Terms of use: https://simplyhum.com/terms-of-use/
 * Privacy policy: https://simplyhum.com/privacy-policy/
@@ -49,7 +49,7 @@ Yes, a paid one. The plugin connects your shop to it.
 
 = Does it send anything before I connect? =
 
-No. Nothing leaves your shop until you click Connect to Hum.
+No. This version sends nothing at all, and later versions send nothing until you click Connect to Hum.
 
 == Changelog ==
 

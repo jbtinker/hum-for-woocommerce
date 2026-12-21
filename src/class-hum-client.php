@@ -36,6 +36,13 @@ class Hum_Client {
 			);
 		}
 
+		if ( '' === Options::hum_url() ) {
+			return new WP_Error(
+				'hum_for_woocommerce_bad_hum_url',
+				__( 'HUM_FOR_WOOCOMMERCE_URL in wp-config.php must be an https address.', 'hum-for-woocommerce' )
+			);
+		}
+
 		return wp_safe_remote_post(
 			self::url( $path ),
 			array(

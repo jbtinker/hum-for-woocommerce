@@ -15,7 +15,8 @@ The epic is **HN-601** in the Hum - Node Jira project; its stories with the labe
 | `uninstall.php` | Deletes every option in `Options::all()`. A new option must be added there. |
 | `readme.txt` | The WordPress.org readme. Its `Stable tag` must match the header. |
 | `tests/` | PHPUnit, run inside real WordPress and WooCommerce. |
-| `tools/hum-test-payment/` | A separate plugin for test shops that marks orders paid. Never in the release zip. |
+| `tools/hum-test-payment/` | A separate plugin for test shops that marks orders paid. Never in the release zip. It stays off unless the shop's `wp-config.php` has `define( 'HUM_TEST_PAYMENT_ALLOWED', true );`. |
+| `.claude/REVIEW_CHECKLIST.md` | What the reviewer checks, with severities. |
 | `bin/` | `install-wp-tests.sh`, `build-zip.sh`, `check-versions.sh`. |
 | `.github/workflows/` | `ci.yml` (every pull request, main and tags) and the weekly WooCommerce release-candidate run. |
 
@@ -30,10 +31,14 @@ The epic is **HN-601** in the Hum - Node Jira project; its stories with the labe
   checkout compatibility.
 - **Nothing is sent to Hum before Connect.** Every outside call goes through
   `HumForWooCommerce\Hum_Client`, which refuses while the shop isn't connected.
-  `tests/test-no-outside-calls.php` fails on any call the plugin's code makes while not connected.
+  `tests/test-no-outside-calls.php` watches every outside call from the moment the plugin loads,
+  and calls every callback the plugin puts on a hook, so a new hook is covered by itself. A
+  callback that needs arguments makes that test fail until it is given sample ones there.
   Never call `wp_remote_*` anywhere else.
 - **Which Hum:** `https://app.simplyhum.com`, or `HUM_FOR_WOOCOMMERCE_URL` in the shop's
-  `wp-config.php` (the test shop points it at Stage).
+  `wp-config.php` (the test shop points it at Stage). It must be https (http only on a shop whose
+  environment type is `local`). A wrong value makes the client refuse; it never falls back to
+  the live app.
 - **Addresses** the plugin gives out are built with `rest_url()`, so "Plain" permalinks work.
 - **WordPress.org rules:** GPL, readable code (nothing minified-only), no self-updater, no
   locked features, and the readme's External services section says what goes to Hum.
@@ -50,24 +55,42 @@ Change the contract in Hum-Node first, then copy it here.
 
 ## Running it on this PC
 
-PHP 8.5, Node 24 and Composer (`C:\php\composer.bat`) are here; Docker isn't.
+PHP 8.5, Node 24, Composer (`C:\php\composer.bat`) and MySQL 8 are here; Docker isn't.
+Run everything before pushing, so CI only confirms it.
 
+- **The local test shop:** WordPress with WooCommerce at http://127.0.0.1:9410, in
+  `E:\www\hum-woo-local` (outside this repo). Start it with `preview_start {name: "local-shop"}`
+  (`.claude/launch.json`, PHP's built-in server) and leave it running. This repo and
+  `tools/hum-test-payment` are linked into its `wp-content/plugins`, so edits show straight away.
+  Its database login and the test admin login are in `E:\www\hum-woo-local\.db-credentials`:
+  never print them or commit them.
+- **PHPUnit:** the test copy of WordPress is in the same folder, with its own database
+  `hum_woo_test`. From Git Bash:
+
+  ```
+  export WP_TESTS_DIR=E:/www/hum-woo-local/tests-lib
+  cp -r hum-for-woocommerce.php uninstall.php readme.txt src E:/www/hum-woo-local/tests-wordpress/wp-content/plugins/hum-for-woocommerce/
+  vendor/bin/phpunit
+  ```
+
+  To reinstall it at other versions: `bin/install-wp-tests.sh hum_woo_test <db user> <db password> 127.0.0.1 <wp version> <wc version>`
+  with `WP_CORE_DIR=E:/www/hum-woo-local/tests-wordpress WP_TESTS_DIR=E:/www/hum-woo-local/tests-lib TMPDIR=E:/www/hum-woo-local/tmp`.
 - **Coding standards:** `composer install`, then `vendor/bin/phpcs` (fix with `vendor/bin/phpcbf`).
 - **Syntax:** `php -l <file>`.
 - **Build the zip:** `bash bin/build-zip.sh` (from Git Bash). It builds from the last commit, so
   commit first. It writes `build/hum-for-woocommerce.zip` and `build/hum-test-payment.zip`, and
-  fails if anything that shouldn't ship is inside.
+  fails if anything not on its allow-list is inside.
 - **Versions:** `bash bin/check-versions.sh`.
-- **Try it in WordPress:** WordPress Playground runs WordPress from Node. Build the zip, then
-  mount the unpacked plugin (on Windows always `--mount-dir`, never `--mount`):
+- **The lowest versions (WordPress 7.0, PHP 7.4, WooCommerce 11.0):** WordPress Playground,
+  which installs the built zips. Folder mounts fail on Windows drives, so don't use `--mount-dir`.
+  Build the zip first; it copies the blueprints next to the zips:
 
   ```
-  npx @wp-playground/cli@latest server --port=9400 --wp=7.0 --php=7.4 --login --blueprint=tests/playground/lowest.json --mount-dir=build/unpacked/hum-for-woocommerce /wordpress/wp-content/plugins/hum-for-woocommerce
+  npx @wp-playground/cli@latest server --port=9400 --wp=7.0 --php=7.4 --login --blueprint=build/lowest.json --blueprint-may-read-adjacent-files
   ```
 
-  `tests/playground/current.json` is the same with the current versions (`--wp=latest --php=8.5`).
-  Open http://127.0.0.1:9400/wp-admin/admin.php?page=hum-for-woocommerce. Stop it when done.
-- **PHPUnit** needs MySQL, so it runs on CI (`bin/install-wp-tests.sh` sets it up there).
+  Run it from PowerShell, not Git Bash (Git Bash rewrites `/wordpress/...` paths). Open
+  http://127.0.0.1:9400/ first, so its automatic sign-in works. Stop it when done.
 
 ## Branches and pull requests
 
@@ -87,8 +110,8 @@ Only tag a release when JB asks.
 
 ## The board, for plugin stories
 
-The 3am Stage task can't see this repo. So once a plugin story is merged and its zip is built,
-the chat that built it:
+Hum's nightly Stage update doesn't look at this repo. So once a plugin story is merged and its
+zip is built, the chat that built it:
 
 1. writes a Jira comment: what changed, the commit, how it was checked and what wasn't, a link
    to the zip, and a `## How to review` section (numbered steps on the test shop, with **Good:**

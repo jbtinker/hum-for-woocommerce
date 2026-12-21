@@ -23,19 +23,23 @@ git archive --format=zip --prefix=hum-test-payment/ -o build/hum-test-payment.zi
 LIST=$(unzip -Z1 "$ZIP")
 
 fail=0
-while IFS= read -r path; do
-	case "$path" in
-		"$SLUG"/*) ;;
-		*) echo "Outside $SLUG/: $path"; fail=1 ;;
-	esac
-done <<< "$LIST"
+
+# Allow-list: only the plugin itself may ship. A new top-level file or folder
+# fails here until it is added on purpose (and to .gitattributes if it mustn't ship).
+ALLOWED='^'"$SLUG"'/($|'"$SLUG"'\.php$|uninstall\.php$|readme\.txt$|LICENSE$|src/($|[a-z0-9-]+\.php$)|assets/|languages/)'
+if stray=$(grep -vE "$ALLOWED" <<< "$LIST"); then
+	echo "Not on the zip's allow-list:"
+	echo "$stray"
+	fail=1
+fi
 
 for required in "$SLUG/$SLUG.php" "$SLUG/readme.txt" "$SLUG/uninstall.php" "$SLUG/src/class-plugin.php"; do
 	grep -qxF "$required" <<< "$LIST" || { echo "Missing: $required"; fail=1; }
 done
 
-# Never in the release zip: tests, CI, tools (the test payment plugin), docs,
-# development files, or anything that looks like a secret.
+# A second guard: never in the release zip, even inside an allowed folder:
+# tests, CI, tools (the test payment plugin), docs, development files, or
+# anything that looks like a secret.
 FORBIDDEN='^'"$SLUG"'/(tests|tools|bin|vendor|node_modules|build|\.github|\.claude)/|^'"$SLUG"'/(CLAUDE\.md|README\.md|composer\.(json|lock)|phpcs\.xml\.dist|phpunit\.xml\.dist|\.git.*)$|\.env|\.pem$|\.key$|hum-test-payment'
 if bad=$(grep -E "$FORBIDDEN" <<< "$LIST"); then
 	echo "These must not be in the zip:"

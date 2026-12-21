@@ -36,15 +36,95 @@ class Test_No_Outside_Calls extends WP_UnitTestCase {
 		$this->assertSame( array(), $GLOBALS['hum_tests_plugin_calls'] );
 	}
 
+	/**
+	 * Hooks that only run while WordPress loads. Loading is covered by
+	 * test_loading_wordpress_with_the_plugin_sent_nothing.
+	 */
+	const LOAD_ONLY_HOOKS = array( 'plugins_loaded', 'before_woocommerce_init' );
+
+	/**
+	 * Every callback the plugin's own code has put on a hook, so a hook a later
+	 * story adds is covered without changing this test.
+	 *
+	 * @return array[] Each with 'hook', 'callback' and 'reflection'.
+	 */
+	private function plugin_callbacks() {
+		global $wp_filter;
+
+		$found = array();
+		foreach ( $wp_filter as $hook => $wp_hook ) {
+			foreach ( $wp_hook->callbacks as $callbacks ) {
+				foreach ( $callbacks as $entry ) {
+					$reflection = $this->reflect( $entry['function'] );
+					if ( $reflection && hum_tests_is_plugin_code( $reflection->getFileName() ) ) {
+						$found[] = array(
+							'hook'       => $hook,
+							'callback'   => $entry['function'],
+							'reflection' => $reflection,
+						);
+					}
+				}
+			}
+		}
+
+		return $found;
+	}
+
+	/**
+	 * Reflection for a hook callback.
+	 *
+	 * @param mixed $callback A callable.
+	 * @return ReflectionFunctionAbstract|null
+	 */
+	private function reflect( $callback ) {
+		try {
+			if ( is_array( $callback ) ) {
+				return new ReflectionMethod( $callback[0], $callback[1] );
+			}
+			if ( is_string( $callback ) && false !== strpos( $callback, '::' ) ) {
+				list( $class, $method ) = explode( '::', $callback, 2 );
+				return new ReflectionMethod( $class, $method );
+			}
+			if ( is_object( $callback ) && ! $callback instanceof Closure ) {
+				return new ReflectionMethod( $callback, '__invoke' );
+			}
+			return new ReflectionFunction( $callback );
+		} catch ( ReflectionException | TypeError $e ) {
+			return null;
+		}
+	}
+
+	public function test_every_hook_the_plugin_adds_sends_nothing() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$callbacks = $this->plugin_callbacks();
+		$hooks     = wp_list_pluck( $callbacks, 'hook' );
+		$this->assertContains( 'admin_menu', $hooks, 'The watcher should see the plugin\'s own hooks.' );
+
+		foreach ( $callbacks as $found ) {
+			if ( in_array( $found['hook'], self::LOAD_ONLY_HOOKS, true ) ) {
+				continue;
+			}
+
+			$this->assertSame(
+				0,
+				$found['reflection']->getNumberOfRequiredParameters(),
+				"The plugin's callback on {$found['hook']} needs arguments. Call it here with sample ones."
+			);
+
+			ob_start();
+			call_user_func( $found['callback'] );
+			ob_end_clean();
+		}
+
+		$this->assertSame( array(), $GLOBALS['hum_tests_plugin_calls'], 'A plugin hook made an outside call while not connected.' );
+	}
+
 	public function test_nothing_is_sent_through_install_admin_and_a_paid_order() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
 		Plugin::activate();
 		Plugin::boot();
-		// Core's hooks (init, admin_init, admin_menu, admin_notices) already ran
-		// while loading, or need a real admin screen, so call the plugin's own
-		// callbacks directly.
-		Admin_Page::add_menu();
 
 		ob_start();
 		Admin_Page::render();

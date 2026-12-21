@@ -52,6 +52,18 @@ class Test_Plugin extends WP_UnitTestCase {
 
 	public function test_hum_url_defaults_to_the_live_app() {
 		$this->assertSame( 'https://app.simplyhum.com', Options::hum_url() );
+		$this->assertSame( 'https://app.simplyhum.com', Options::resolve_hum_url( null, 'production' ) );
+	}
+
+	public function test_hum_url_from_wp_config_must_be_https() {
+		$this->assertSame( 'https://stage.example.test', Options::resolve_hum_url( 'https://stage.example.test/', 'production' ) );
+		$this->assertSame( '', Options::resolve_hum_url( 'http://stage.example.test', 'production' ) );
+		$this->assertSame( '', Options::resolve_hum_url( 'http://stage.example.test', 'staging' ) );
+		$this->assertSame( '', Options::resolve_hum_url( 'not a url', 'production' ) );
+	}
+
+	public function test_hum_url_may_be_http_on_a_local_shop() {
+		$this->assertSame( 'http://localhost:3000', Options::resolve_hum_url( 'http://localhost:3000', 'local' ) );
 	}
 
 	public function test_uninstall_removes_every_setting() {

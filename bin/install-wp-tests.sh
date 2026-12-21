@@ -33,21 +33,31 @@ echo "WordPress $WP_VERSION, WooCommerce $WC_VERSION"
 # WordPress itself.
 rm -rf "$WP_CORE_DIR"
 mkdir -p "$WP_CORE_DIR"
-curl -fsSL --retry 5 --retry-all-errors "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" | tar -xz --strip-components=1 -C "$WP_CORE_DIR"
+# Downloaded to a file first, so a retried download never feeds tar half a file.
+curl -fsSL --retry 5 --retry-all-errors "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" -o "$TMP/wordpress.tar.gz"
+# --force-local: on Windows (Git Bash), "E:/..." would otherwise be read as a remote host.
+tar --force-local -xzf "$TMP/wordpress.tar.gz" --strip-components=1 -C "$WP_CORE_DIR"
 
 # WordPress's test library, from the matching wordpress-develop tag.
-rm -rf "$WP_TESTS_DIR" "$TMP/wordpress-develop"
-git clone --quiet --depth 1 --branch "$WP_VERSION" --filter=blob:none --sparse \
-	https://github.com/WordPress/wordpress-develop.git "$TMP/wordpress-develop"
-git -C "$TMP/wordpress-develop" sparse-checkout set tests/phpunit/includes tests/phpunit/data
+rm -rf "$WP_TESTS_DIR"
+for attempt in 1 2 3 4 5; do
+	rm -rf "$TMP/wordpress-develop"
+	if git clone --quiet --depth 1 --branch "$WP_VERSION" --filter=blob:none --sparse \
+		https://github.com/WordPress/wordpress-develop.git "$TMP/wordpress-develop" &&
+		git -C "$TMP/wordpress-develop" sparse-checkout set tests/phpunit/includes tests/phpunit/data; then
+		break
+	fi
+	[ "$attempt" -eq 5 ] && { echo "Couldn't fetch WordPress's test library."; exit 1; }
+	sleep $((attempt * 5))
+done
 mkdir -p "$WP_TESTS_DIR"
 cp -r "$TMP/wordpress-develop/tests/phpunit/includes" "$WP_TESTS_DIR/includes"
 cp -r "$TMP/wordpress-develop/tests/phpunit/data" "$WP_TESTS_DIR/data"
 cp "$TMP/wordpress-develop/wp-tests-config-sample.php" "$WP_TESTS_DIR/wp-tests-config.php"
 
 CONFIG="$WP_TESTS_DIR/wp-tests-config.php"
-sed -i "s:dirname( __FILE__ ) . '/src/':'$WP_CORE_DIR/':" "$CONFIG"
-sed -i "s:__DIR__ . '/src/':'$WP_CORE_DIR/':" "$CONFIG"
+sed -i "s#dirname( __FILE__ ) . '/src/'#'$WP_CORE_DIR/'#" "$CONFIG"
+sed -i "s#__DIR__ . '/src/'#'$WP_CORE_DIR/'#" "$CONFIG"
 sed -i "s/youremptytestdbnamehere/$DB_NAME/" "$CONFIG"
 sed -i "s/yourusernamehere/$DB_USER/" "$CONFIG"
 sed -i "s/yourpasswordhere/$DB_PASS/" "$CONFIG"
