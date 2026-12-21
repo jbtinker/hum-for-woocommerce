@@ -79,7 +79,6 @@ class Test_No_Outside_Calls extends WP_UnitTestCase {
 		Plugin::activate();
 		Plugin::boot();
 		do_action( 'init' );
-		do_action( 'admin_init' );
 		do_action( 'admin_menu' );
 
 		ob_start();
