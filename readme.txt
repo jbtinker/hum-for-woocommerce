@@ -16,7 +16,7 @@ Hum is warehouse, stock and order software from Simply Hum. This plugin connects
 
 This first version installs the plugin and adds a **WooCommerce > Hum** page. Connecting to Hum, sending orders and showing Hum's stock come in later versions.
 
-**You need a paid Hum account.** The plugin does nothing useful without one. See [Hum's pricing](https://simplyhum.com) for what it costs.
+**You need a paid Hum account.** The plugin does nothing useful without one. See [Hum's pricing](https://simplyhum.com/pricing/) for what it costs.
 
 = Requirements =
 
@@ -32,8 +32,8 @@ This plugin connects your shop to Hum (https://app.simplyhum.com), run by Simply
 
 Nothing is sent to Hum until you click **Connect to Hum** on the **WooCommerce > Hum** page. After you connect, the plugin will send Hum your shop's paid orders (the items, prices, the shopper's name, delivery address, email and phone) so Hum can pick, pack and dispatch them, and Hum will send back dispatch, tracking and stock levels.
 
-* Terms: https://simplyhum.com/terms
-* Privacy policy: https://simplyhum.com/privacy
+* Terms of use: https://simplyhum.com/terms-of-use/
+* Privacy policy: https://simplyhum.com/privacy-policy/
 
 == Installation ==
 

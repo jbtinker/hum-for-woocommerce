@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "playground-lowest",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "@wp-playground/cli@latest", "server", "--port=9400", "--wp=7.0", "--php=7.4", "--login", "--blueprint=tests/playground/lowest.json", "--mount-dir=build/unpacked/hum-for-woocommerce", "/wordpress/wp-content/plugins/hum-for-woocommerce"],
+      "port": 9400
+    },
+    {
+      "name": "playground-current",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "@wp-playground/cli@latest", "server", "--port=9401", "--wp=latest", "--php=8.5", "--login", "--blueprint=tests/playground/current.json", "--mount-dir=build/unpacked/hum-for-woocommerce", "/wordpress/wp-content/plugins/hum-for-woocommerce"],
+      "port": 9401
+    }
+  ]
+}
