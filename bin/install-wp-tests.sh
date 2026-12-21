@@ -22,10 +22,10 @@ WP_CORE_DIR=${WP_CORE_DIR:-$TMP/wordpress}
 WP_TESTS_DIR=${WP_TESTS_DIR:-$TMP/wordpress-tests-lib}
 
 if [ "$WP_VERSION" = "latest" ]; then
-	WP_VERSION=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo $d["offers"][0]["version"];')
+	WP_VERSION=$(curl -fsSL --retry 5 --retry-all-errors https://api.wordpress.org/core/version-check/1.7/ | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo $d["offers"][0]["version"];')
 fi
 if [ "$WC_VERSION" = "latest" ]; then
-	WC_VERSION=$(curl -fsSL "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=woocommerce" | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo $d["version"];')
+	WC_VERSION=$(curl -fsSL --retry 5 --retry-all-errors "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=woocommerce" | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo $d["version"];')
 fi
 
 echo "WordPress $WP_VERSION, WooCommerce $WC_VERSION"
@@ -33,7 +33,7 @@ echo "WordPress $WP_VERSION, WooCommerce $WC_VERSION"
 # WordPress itself.
 rm -rf "$WP_CORE_DIR"
 mkdir -p "$WP_CORE_DIR"
-curl -fsSL "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" | tar -xz --strip-components=1 -C "$WP_CORE_DIR"
+curl -fsSL --retry 5 --retry-all-errors "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" | tar -xz --strip-components=1 -C "$WP_CORE_DIR"
 
 # WordPress's test library, from the matching wordpress-develop tag.
 rm -rf "$WP_TESTS_DIR" "$TMP/wordpress-develop"
@@ -55,7 +55,7 @@ sed -i "s|localhost|$DB_HOST|" "$CONFIG"
 
 # WooCommerce.
 rm -rf "$WP_CORE_DIR/wp-content/plugins/woocommerce"
-curl -fsSL "https://downloads.wordpress.org/plugin/woocommerce.${WC_VERSION}.zip" -o "$TMP/woocommerce.zip"
+curl -fsSL --retry 5 --retry-all-errors "https://downloads.wordpress.org/plugin/woocommerce.${WC_VERSION}.zip" -o "$TMP/woocommerce.zip"
 unzip -q "$TMP/woocommerce.zip" -d "$WP_CORE_DIR/wp-content/plugins/"
 
 # A fresh test database.

@@ -38,7 +38,7 @@ jobs:
       - name: Find the newest WooCommerce pre-release
         id: wc
         run: |
-          curl -fsSL "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=woocommerce&request%5Bfields%5D%5Bversions%5D=1" -o wc.json
+          curl -fsSL --retry 5 --retry-all-errors "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=woocommerce&request%5Bfields%5D%5Bversions%5D=1" -o wc.json
           version=$(php -r '
             $d = json_decode(file_get_contents("wc.json"), true);
             $stable = $d["version"];
