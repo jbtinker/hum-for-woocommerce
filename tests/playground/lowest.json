@@ -1,0 +1,47 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/wp-admin/admin.php?page=hum-for-woocommerce",
+	"preferredVersions": {
+		"php": "7.4",
+		"wp": "7.0"
+	},
+	"steps": [
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"HUM_TEST_PAYMENT_ALLOWED": true,
+				"WP_ENVIRONMENT_TYPE": "local"
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "url",
+				"url": "https://downloads.wordpress.org/plugin/woocommerce.11.0.2.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "bundled",
+				"path": "/hum-for-woocommerce.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "bundled",
+				"path": "/hum-test-payment.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		}
+	]
+}

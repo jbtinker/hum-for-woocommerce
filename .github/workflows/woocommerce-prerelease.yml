@@ -1,0 +1,60 @@
+# Once a week, runs the tests against WooCommerce's newest release candidate or
+# beta, so a coming WooCommerce update that breaks the plugin shows up before
+# shops install it (HN-601 rule 6). A failure shows on the Actions page; it is
+# never part of the "Plugin check" that pull requests need.
+name: WooCommerce release candidate
+
+on:
+  schedule:
+    - cron: '0 18 * * 0' # Monday 4am or 5am in Sydney
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit-prerelease:
+    name: PHPUnit (WooCommerce pre-release)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_CORE_DIR: /tmp/wordpress
+      WP_TESTS_DIR: /tmp/wordpress-tests-lib
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          extensions: mysqli, zip, gd, intl
+          tools: composer
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: Find the newest WooCommerce pre-release
+        id: wc
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=woocommerce&request%5Bfields%5D%5Bversions%5D=1" -o wc.json
+          version=$(php -r '
+            $d = json_decode(file_get_contents("wc.json"), true);
+            $stable = $d["version"];
+            $pre = array_filter(array_keys($d["versions"]), function ($v) { return preg_match("/-(rc|beta)/i", $v); });
+            usort($pre, "version_compare");
+            $newest = end($pre);
+            echo ($newest && version_compare($newest, $stable, ">")) ? $newest : $stable;
+          ')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Testing WooCommerce $version" >> "$GITHUB_STEP_SUMMARY"
+          case "$version" in
+            *-*) ;;
+            *) echo "No pre-release newer than the current release, so this tests $version." >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+      - run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest "${{ steps.wc.outputs.version }}"
+      - run: |
+          mkdir -p "$WP_CORE_DIR/wp-content/plugins/hum-for-woocommerce"
+          cp -r . "$WP_CORE_DIR/wp-content/plugins/hum-for-woocommerce/"
+      - run: vendor/bin/phpunit

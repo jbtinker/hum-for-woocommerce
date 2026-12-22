@@ -1,0 +1,159 @@
+# Checks every pull request, builds the zip on every merge to main, and puts it
+# on a GitHub release for a version tag (v0.1.0).
+#
+# GitHub's hosted runners only. The one required check is the job named
+# "Plugin check", which passes only when every other job here passes.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  versions:
+    name: Versions match
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Header, constant, readme and tag
+        run: bash bin/check-versions.sh "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}"
+
+  standards:
+    name: Coding standards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          tools: composer
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: PHP coding standards and PHP 7.4 compatibility
+        run: vendor/bin/phpcs
+      - name: PHP syntax on the lowest PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '7.4'
+          coverage: none
+      - run: find . -path ./vendor -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+  phpunit:
+    name: PHPUnit (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The lowest versions the plugin supports.
+          - name: lowest
+            php: '7.4'
+            wp: '7.0.9'
+            wc: '11.0.2'
+          # The current versions.
+          - name: current
+            php: '8.5'
+            wp: latest
+            wc: latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_CORE_DIR: /tmp/wordpress
+      WP_TESTS_DIR: /tmp/wordpress-tests-lib
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, zip, gd, intl
+          tools: composer
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: WordPress ${{ matrix.wp }} and WooCommerce ${{ matrix.wc }}
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 "${{ matrix.wp }}" "${{ matrix.wc }}"
+      - name: Install the plugin as WordPress would see it
+        run: |
+          mkdir -p "$WP_CORE_DIR/wp-content/plugins/hum-for-woocommerce"
+          cp -r . "$WP_CORE_DIR/wp-content/plugins/hum-for-woocommerce/"
+      - run: vendor/bin/phpunit
+
+  zip:
+    name: Build the zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build and check what's inside
+        run: bash bin/build-zip.sh
+      # The artifact is zipped by GitHub, so uploading the unpacked folder makes
+      # the download hum-for-woocommerce.zip, unpacking to hum-for-woocommerce/.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hum-for-woocommerce
+          path: build/unpacked/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hum-test-payment
+          path: build/test-payment-unpacked/
+          if-no-files-found: error
+
+  plugin-check-wp:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: bash bin/build-zip.sh
+      # Checks exactly what ships, not the tests and tools in the repo.
+      - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: build/unpacked/hum-for-woocommerce
+
+  plugin-check:
+    name: Plugin check
+    if: always()
+    needs: [versions, standards, phpunit, zip, plugin-check-wp]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          failed=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | .key')
+          if [ -n "$failed" ]; then
+            echo "These didn't pass: $failed"
+            exit 1
+          fi
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [plugin-check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: bash bin/build-zip.sh
+      - name: Put the zip on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" build/hum-for-woocommerce.zip \
+            --title "Hum for WooCommerce ${{ github.ref_name }}" \
+            --notes "Install: Plugins > Add New Plugin > Upload Plugin, choose hum-for-woocommerce.zip."
