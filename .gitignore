@@ -3,3 +3,5 @@
 /node_modules/
 /.phpunit.result.cache
 /.claude/settings.local.json
+/CLAUDE.local.md
+/.claude/launch.json

@@ -53,28 +53,14 @@ down in Hum-Node's `docs/integrations/woocommerce-api.md`, with example bodies i
 examples in `tests/fixtures/contract/` and test against the same files, so both sides agree.
 Change the contract in Hum-Node first, then copy it here.
 
-## Running it on this PC
+## Running it locally
 
-PHP 8.5, Node 24, Composer (`C:\php\composer.bat`) and MySQL 8 are here; Docker isn't.
 Run everything before pushing, so CI only confirms it.
 
-- **The local test shop:** WordPress with WooCommerce at http://127.0.0.1:9410, in
-  `E:\www\hum-woo-local` (outside this repo). Start it with `preview_start {name: "local-shop"}`
-  (`.claude/launch.json`, PHP's built-in server) and leave it running. This repo and
-  `tools/hum-test-payment` are linked into its `wp-content/plugins`, so edits show straight away.
-  Its database login and the test admin login are in `E:\www\hum-woo-local\.db-credentials`:
-  never print them or commit them.
-- **PHPUnit:** the test copy of WordPress is in the same folder, with its own database
-  `hum_woo_test`. From Git Bash:
-
-  ```
-  export WP_TESTS_DIR=E:/www/hum-woo-local/tests-lib
-  cp -r hum-for-woocommerce.php uninstall.php readme.txt src E:/www/hum-woo-local/tests-wordpress/wp-content/plugins/hum-for-woocommerce/
-  vendor/bin/phpunit
-  ```
-
-  To reinstall it at other versions: `bin/install-wp-tests.sh hum_woo_test <db user> <db password> 127.0.0.1 <wp version> <wc version>`
-  with `WP_CORE_DIR=E:/www/hum-woo-local/tests-wordpress WP_TESTS_DIR=E:/www/hum-woo-local/tests-lib TMPDIR=E:/www/hum-woo-local/tmp`.
+- **A local test shop and local PHPUnit:** the details of the one on this PC (where it is, how to
+  start it, where its logins are kept) are in `CLAUDE.local.md`, which isn't committed. Without one,
+  `bin/install-wp-tests.sh` sets up WordPress, its test library and WooCommerce for PHPUnit against
+  any MySQL.
 - **Coding standards:** `composer install`, then `vendor/bin/phpcs` (fix with `vendor/bin/phpcbf`).
 - **Syntax:** `php -l <file>`.
 - **Build the zip:** `bash bin/build-zip.sh` (from Git Bash). It builds from the last commit, so
