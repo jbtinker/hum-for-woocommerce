@@ -29,6 +29,20 @@ class Hum_Client {
 	 *                        connected this is always an error and nothing is sent.
 	 */
 	public static function post( string $path, array $body ) {
+		return self::send_to( Options::hum_url(), wp_get_environment_type(), $path, $body );
+	}
+
+	/**
+	 * What post() does, with the Hum address and the shop's environment type
+	 * passed in, so tests can try each case. Everything else must call post().
+	 *
+	 * @param string $hum_url     From Options::hum_url(); '' when the configured one isn't allowed.
+	 * @param string $environment From wp_get_environment_type().
+	 * @param string $path        Path under /api/channels/woocommerce/v1/.
+	 * @param array  $body        The body, encoded as JSON.
+	 * @return array|WP_Error
+	 */
+	public static function send_to( string $hum_url, string $environment, string $path, array $body ) {
 		if ( ! Options::is_connected() ) {
 			return new WP_Error(
 				'hum_for_woocommerce_not_connected',
@@ -36,21 +50,44 @@ class Hum_Client {
 			);
 		}
 
-		if ( '' === Options::hum_url() ) {
+		if ( '' === $hum_url ) {
 			return new WP_Error(
 				'hum_for_woocommerce_bad_hum_url',
 				__( 'HUM_FOR_WOOCOMMERCE_URL in wp-config.php must be an https address.', 'hum-for-woocommerce' )
 			);
 		}
 
-		return wp_safe_remote_post(
-			self::url( $path ),
-			array(
-				'timeout' => 15,
-				'headers' => array( 'Content-Type' => 'application/json' ),
-				'body'    => wp_json_encode( $body ),
-			)
+		$args = array(
+			'timeout'     => 15,
+			// Never follow a redirect: it could resend order data to an address
+			// that hasn't passed the https check.
+			'redirection' => 0,
+			'headers'     => array( 'Content-Type' => 'application/json' ),
+			'body'        => wp_json_encode( $body ),
 		);
+
+		$url = $hum_url . '/api/channels/woocommerce/v1/' . ltrim( $path, '/' );
+
+		// A local shop may talk to a Hum on this computer (localhost, any port),
+		// which the "safe" request refuses. Everywhere else, only safe requests.
+		$response = 'local' === $environment
+			? wp_remote_post( $url, $args )
+			: wp_safe_remote_post( $url, $args );
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( $code >= 300 && $code < 400 ) {
+			return new WP_Error(
+				'hum_for_woocommerce_redirect',
+				/* translators: %d: HTTP status code. */
+				sprintf( __( 'Hum answered with a redirect (%d), which the plugin doesn\'t follow. Check the Hum address.', 'hum-for-woocommerce' ), $code )
+			);
+		}
+
+		return $response;
 	}
 
 	/**

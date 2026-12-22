@@ -54,6 +54,11 @@ function hum_tests_is_plugin_code( $file ) {
 		|| $plugin_dir . 'uninstall.php' === $file;
 }
 
+// The arguments of each call in hum_tests_plugin_calls, and the status code
+// the fake answer gives (a test may change it).
+$GLOBALS['hum_tests_plugin_call_args']   = array();
+$GLOBALS['hum_tests_http_response_code'] = 200;
+
 /**
  * Records a call if the plugin's code made it, and answers it.
  *
@@ -65,7 +70,8 @@ function hum_tests_is_plugin_code( $file ) {
 function hum_tests_watch_http( $preempt, $args, $url ) {
 	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace
 		if ( isset( $frame['file'] ) && hum_tests_is_plugin_code( $frame['file'] ) ) {
-			$GLOBALS['hum_tests_plugin_calls'][] = $url;
+			$GLOBALS['hum_tests_plugin_calls'][]     = $url;
+			$GLOBALS['hum_tests_plugin_call_args'][] = $args;
 			break;
 		}
 	}
@@ -74,8 +80,8 @@ function hum_tests_watch_http( $preempt, $args, $url ) {
 		'headers'  => array(),
 		'body'     => '',
 		'response' => array(
-			'code'    => 200,
-			'message' => 'OK',
+			'code'    => $GLOBALS['hum_tests_http_response_code'],
+			'message' => '',
 		),
 		'cookies'  => array(),
 	);

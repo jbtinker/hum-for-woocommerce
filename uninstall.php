@@ -9,14 +9,16 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 require_once __DIR__ . '/src/class-options.php';
 
-/**
- * Deletes the plugin's options on the current site.
- *
- * @return void
- */
-function hum_for_woocommerce_delete_options() {
-	foreach ( HumForWooCommerce\Options::all() as $hum_for_woocommerce_option ) {
-		delete_option( $hum_for_woocommerce_option );
+if ( ! function_exists( 'hum_for_woocommerce_delete_options' ) ) {
+	/**
+	 * Deletes the plugin's options on the current site.
+	 *
+	 * @return void
+	 */
+	function hum_for_woocommerce_delete_options() {
+		foreach ( HumForWooCommerce\Options::all() as $hum_for_woocommerce_option ) {
+			delete_option( $hum_for_woocommerce_option );
+		}
 	}
 }
 

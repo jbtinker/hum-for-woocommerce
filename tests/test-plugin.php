@@ -21,6 +21,17 @@ class Test_Plugin extends WP_UnitTestCase {
 		$this->assertSame( HUM_FOR_WOOCOMMERCE_VERSION, get_option( Options::VERSION ) );
 	}
 
+	public function test_deactivation_clears_the_plugins_background_work() {
+		as_schedule_single_action( time() + HOUR_IN_SECONDS, 'hum_for_woocommerce_test_job', array(), 'hum-for-woocommerce' );
+		as_schedule_single_action( time() + HOUR_IN_SECONDS, 'someone_elses_job', array(), 'other-plugin' );
+		$this->assertTrue( as_has_scheduled_action( 'hum_for_woocommerce_test_job', null, 'hum-for-woocommerce' ) );
+
+		Plugin::deactivate();
+
+		$this->assertFalse( as_has_scheduled_action( 'hum_for_woocommerce_test_job', null, 'hum-for-woocommerce' ) );
+		$this->assertTrue( as_has_scheduled_action( 'someone_elses_job', null, 'other-plugin' ), 'Other plugins\' work is left alone.' );
+	}
+
 	public function test_the_hum_page_is_under_woocommerce() {
 		global $submenu;
 

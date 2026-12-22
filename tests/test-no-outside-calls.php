@@ -21,7 +21,22 @@ class Test_No_Outside_Calls extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		delete_option( Options::CONNECTION );
-		$GLOBALS['hum_tests_plugin_calls'] = array();
+		$GLOBALS['hum_tests_plugin_calls']       = array();
+		$GLOBALS['hum_tests_plugin_call_args']   = array();
+		$GLOBALS['hum_tests_http_response_code'] = 200;
+	}
+
+	/**
+	 * Saves a made-up connection.
+	 */
+	private function connect() {
+		update_option(
+			Options::CONNECTION,
+			array(
+				'key'    => 'made-up-key',
+				'secret' => 'made-up-secret',
+			)
+		);
 	}
 
 	public function test_loading_wordpress_with_the_plugin_sent_nothing() {
@@ -149,17 +164,50 @@ class Test_No_Outside_Calls extends WP_UnitTestCase {
 	}
 
 	public function test_a_connected_shop_does_send_through_the_client() {
-		update_option(
-			Options::CONNECTION,
-			array(
-				'key'    => 'made-up-key',
-				'secret' => 'made-up-secret',
-			)
-		);
+		$this->connect();
 
 		Hum_Client::post( 'orders', array( 'id' => 1 ) );
 
 		// Proves the watcher sees the plugin's calls, so the empty lists above mean something.
 		$this->assertSame( array( 'https://app.simplyhum.com/api/channels/woocommerce/v1/orders' ), $GLOBALS['hum_tests_plugin_calls'] );
+		$this->assertTrue( $GLOBALS['hum_tests_plugin_call_args'][0]['reject_unsafe_urls'], 'A real shop only makes safe requests.' );
+		$this->assertSame( 0, $GLOBALS['hum_tests_plugin_call_args'][0]['redirection'], 'Redirects are never followed.' );
+	}
+
+	public function test_a_connected_shop_with_a_bad_hum_url_sends_nothing() {
+		$this->connect();
+
+		// What Options::hum_url() gives when HUM_FOR_WOOCOMMERCE_URL isn't allowed.
+		$result = Hum_Client::send_to( Options::resolve_hum_url( 'http://stage.example.test', 'production' ), 'production', 'orders', array( 'id' => 1 ) );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'hum_for_woocommerce_bad_hum_url', $result->get_error_code() );
+		$this->assertSame( array(), $GLOBALS['hum_tests_plugin_calls'] );
+	}
+
+	public function test_send_to_still_refuses_while_not_connected() {
+		$result = Hum_Client::send_to( 'https://app.simplyhum.com', 'production', 'orders', array( 'id' => 1 ) );
+
+		$this->assertSame( 'hum_for_woocommerce_not_connected', $result->get_error_code() );
+		$this->assertSame( array(), $GLOBALS['hum_tests_plugin_calls'] );
+	}
+
+	public function test_a_local_shop_can_reach_a_hum_on_this_computer() {
+		$this->connect();
+
+		Hum_Client::send_to( Options::resolve_hum_url( 'http://localhost:3000', 'local' ), 'local', 'orders', array( 'id' => 1 ) );
+
+		$this->assertSame( array( 'http://localhost:3000/api/channels/woocommerce/v1/orders' ), $GLOBALS['hum_tests_plugin_calls'] );
+		$this->assertFalse( $GLOBALS['hum_tests_plugin_call_args'][0]['reject_unsafe_urls'], 'localhost would be refused by a safe request.' );
+	}
+
+	public function test_a_redirect_from_hum_is_an_error() {
+		$this->connect();
+		$GLOBALS['hum_tests_http_response_code'] = 307;
+
+		$result = Hum_Client::post( 'orders', array( 'id' => 1 ) );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'hum_for_woocommerce_redirect', $result->get_error_code() );
 	}
 }
