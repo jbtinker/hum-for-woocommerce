@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-not-brought-in",
+  "about": "Order 999 was placed before the shop's Bring in orders from date, so Hum won't bring it in.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001500",
+    "X-Hum-Signature": "b2aba30450881d32de91045d683b869ee2715bdc84adf35d1d0ea6739e3c1a2b"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000809\",\"event\":\"not_brought_in\",\"order_id\":999,\"number\":\"999\",\"at\":\"2026-12-23T03:28:20Z\",\"revision\":1,\"hum_orders\":[],\"reason\":\"before_start_date\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

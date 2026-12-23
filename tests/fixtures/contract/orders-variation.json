@@ -1,0 +1,28 @@
+{
+  "name": "orders-variation",
+  "about": "A variation: three 500ml hot sauces at $8.80 including GST. The line carries the variation's own ID and SKU, and its attributes.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/orders",
+  "path": "/api/channels/woocommerce/v1/orders",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000300",
+    "X-Hum-Signature": "232b3be54297d629b5640f8cee90466005762e460e7064fb8f1417acbb78b428"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000006\",\"plugin_version\":\"0.2.0\",\"fetch_id\":null,\"order\":{\"order_id\":1006,\"number\":\"1006\",\"revision\":1,\"status\":\"processing\",\"created_at\":\"2026-12-23T05:16:40Z\",\"paid_at\":\"2026-12-23T05:17:40Z\",\"currency\":\"AUD\",\"prices_include_tax\":true,\"admin_url\":\"https://shop.example.com/wp-admin/admin.php?page=wc-orders&action=edit&id=1006\",\"customer_note\":\"\",\"contact\":{\"email\":\"sam.sample@example.com\",\"phone\":\"0491 570 156\"},\"shipping_address\":{\"first_name\":\"Sam\",\"last_name\":\"Sample\",\"company\":\"\",\"address_1\":\"1 Example Street\",\"address_2\":\"\",\"city\":\"Sampleton\",\"state\":\"VIC\",\"postcode\":\"3999\",\"country\":\"AU\",\"phone\":\"0491 570 156\"},\"lines\":[{\"line_id\":10061,\"product_id\":310,\"variation_id\":312,\"sku\":\"HN-WOO-SAUCE-500\",\"name\":\"Sample Hot Sauce - 500ml\",\"quantity\":3,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"24\",\"subtotal_tax\":\"2.4\",\"total\":\"24\",\"total_tax\":\"2.4\",\"attributes\":[{\"name\":\"Size\",\"value\":\"500ml\"}]}],\"shipping_lines\":[{\"line_id\":10065,\"method_id\":\"flat_rate\",\"method_title\":\"Flat rate\",\"total\":\"10\",\"total_tax\":\"1\"}],\"fee_lines\":[],\"coupon_lines\":[],\"discount_total\":\"0.00\",\"discount_tax\":\"0.00\",\"shipping_total\":\"10.00\",\"shipping_tax\":\"1.00\",\"total_tax\":\"3.40\",\"total\":\"37.40\"}}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Received.",
+      "data": {
+        "result": "queued",
+        "revision": 1
+      }
+    }
+  }
+}

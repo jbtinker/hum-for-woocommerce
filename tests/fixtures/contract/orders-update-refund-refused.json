@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-refund-refused",
+  "about": "Refund 2003 on order 1006 arrived while Hum had it packed, so Hum changed nothing. A private note, and listed under Needs you.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001680",
+    "X-Hum-Signature": "958585ae7bceda5902b83dd808d4ee3b67377801e6e778037fd1dd3ca4c9c2d0"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000812\",\"event\":\"refund_refused\",\"order_id\":1006,\"number\":\"1006\",\"at\":\"2026-12-24T06:50:00Z\",\"hum_orders\":[{\"number\":\"48218\",\"stage\":\"Packed\"}],\"refund_id\":2003,\"reason\":\"Too late to refund items in Hum: this order is already packed.\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

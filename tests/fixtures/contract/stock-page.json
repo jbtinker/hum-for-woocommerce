@@ -1,0 +1,68 @@
+{
+  "name": "stock-page",
+  "about": "The first page of a nightly check. Two shop products share HN-WOO-TEA, and HN-WOO-UNKNOWN isn't in Hum: both are answered without a figure.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/stock/page",
+  "path": "/api/channels/woocommerce/v1/stock/page",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000720",
+    "X-Hum-Signature": "15755682bc73ab09dda79eaae308d12b32a898c20e9199a8a4840ea92c90916d"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000013\",\"plugin_version\":\"0.2.0\",\"check\":{\"check_id\":\"c2a7d9e4-51f3-4b8e-a6d0-000000000001\",\"kind\":\"nightly\",\"page\":1,\"finished\":null},\"items\":[{\"product_id\":101,\"variation_id\":0,\"sku\":\"HN-WOO-COFFEE\"},{\"product_id\":310,\"variation_id\":312,\"sku\":\"HN-WOO-SAUCE-500\"},{\"product_id\":106,\"variation_id\":0,\"sku\":\"HN-WOO-UNKNOWN\"},{\"product_id\":102,\"variation_id\":0,\"sku\":\"HN-WOO-TEA\"},{\"product_id\":107,\"variation_id\":0,\"sku\":\"HN-WOO-TEA\"}]}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "items": [
+          {
+            "product_id": 101,
+            "variation_id": 0,
+            "sku": "HN-WOO-COFFEE",
+            "result": "ok",
+            "available": 46,
+            "as_of": "2026-12-23T06:26:40Z"
+          },
+          {
+            "product_id": 310,
+            "variation_id": 312,
+            "sku": "HN-WOO-SAUCE-500",
+            "result": "ok",
+            "available": 12,
+            "as_of": "2026-12-23T06:26:40Z"
+          },
+          {
+            "product_id": 106,
+            "variation_id": 0,
+            "sku": "HN-WOO-UNKNOWN",
+            "result": "no_match",
+            "available": null,
+            "as_of": null
+          },
+          {
+            "product_id": 102,
+            "variation_id": 0,
+            "sku": "HN-WOO-TEA",
+            "result": "duplicate_sku",
+            "available": null,
+            "as_of": null
+          },
+          {
+            "product_id": 107,
+            "variation_id": 0,
+            "sku": "HN-WOO-TEA",
+            "result": "duplicate_sku",
+            "available": null,
+            "as_of": null
+          }
+        ]
+      }
+    }
+  }
+}

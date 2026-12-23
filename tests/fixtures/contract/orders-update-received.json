@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-received",
+  "about": "Hum has brought order 1001 in as Hum order 48213. The plugin saves the Hum order number on the shop's order.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001200",
+    "X-Hum-Signature": "0d7f307565086c1332c9881a984703c3072ed1148666c8871a0213e63baadb11"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000801\",\"event\":\"received\",\"order_id\":1001,\"number\":\"1001\",\"at\":\"2026-12-23T04:28:40Z\",\"revision\":1,\"hum_orders\":[{\"number\":\"48213\",\"stage\":\"Pending\"}],\"needs_attention\":[]}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

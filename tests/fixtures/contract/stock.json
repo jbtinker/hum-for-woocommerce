@@ -1,0 +1,29 @@
+{
+  "name": "stock",
+  "about": "Hum pushes two changed figures. Each has the time it was worked out, so an older one never overwrites a newer one.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/stock",
+  "path": "/hum/v1/stock",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001740",
+    "X-Hum-Signature": "87942623673db156e89f4644d043fd9bc78be4d76492a445fbe394f83d646711"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000901\",\"items\":[{\"product_id\":101,\"variation_id\":0,\"sku\":\"HN-WOO-COFFEE\",\"available\":45,\"as_of\":\"2026-12-25T04:27:40Z\"},{\"product_id\":102,\"variation_id\":0,\"sku\":\"HN-WOO-TEA\",\"available\":118,\"as_of\":\"2026-12-25T04:27:40Z\"}]}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "applied": 2,
+        "ignored_older": 0,
+        "not_found": []
+      }
+    }
+  }
+}

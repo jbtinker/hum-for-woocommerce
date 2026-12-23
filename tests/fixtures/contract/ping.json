@@ -1,0 +1,31 @@
+{
+  "name": "ping",
+  "about": "Hum checks it can reach the shop, straight after the plugin's first check-in.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/ping",
+  "path": "/hum/v1/ping",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001140",
+    "X-Hum-Signature": "11d3f6ebb181070de794129d71a4e2824bf9c5a9ca582424be7a9af5a9df6640"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000800\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "plugin_version": "0.2.0",
+        "woocommerce_version": "11.3.2",
+        "wordpress_version": "7.0.1",
+        "site_url": "https://shop.example.com",
+        "time": 1797913610
+      }
+    }
+  }
+}

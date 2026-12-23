@@ -55,9 +55,12 @@ function hum_tests_is_plugin_code( $file ) {
 }
 
 // The arguments of each call in hum_tests_plugin_calls, and the status code
-// the fake answer gives (a test may change it).
+// the fake answer gives (a test may change it). A test can also queue answers
+// in hum_tests_http_answers: each { code, body } answers one call, in order;
+// 'error' instead gives a failed request (no answer).
 $GLOBALS['hum_tests_plugin_call_args']   = array();
 $GLOBALS['hum_tests_http_response_code'] = 200;
+$GLOBALS['hum_tests_http_answers']       = array();
 
 /**
  * Records a call if the plugin's code made it, and answers it.
@@ -76,14 +79,71 @@ function hum_tests_watch_http( $preempt, $args, $url ) {
 		}
 	}
 
+	$answer = array_shift( $GLOBALS['hum_tests_http_answers'] );
+	if ( isset( $answer['error'] ) ) {
+		return new WP_Error( 'http_request_failed', $answer['error'] );
+	}
+
 	return array(
 		'headers'  => array(),
-		'body'     => '',
+		'body'     => isset( $answer['body'] ) ? $answer['body'] : '',
 		'response' => array(
-			'code'    => $GLOBALS['hum_tests_http_response_code'],
+			'code'    => isset( $answer['code'] ) ? $answer['code'] : $GLOBALS['hum_tests_http_response_code'],
 			'message' => '',
 		),
 		'cookies'  => array(),
+	);
+}
+
+/**
+ * Hum's answer in its usual shape, for hum_tests_http_answers.
+ *
+ * @param int   $code    HTTP status.
+ * @param bool  $success Whether it worked.
+ * @param array $data    The data.
+ * @return array
+ */
+function hum_tests_hum_answer( $code, $success, $data ) {
+	return array(
+		'code' => $code,
+		'body' => wp_json_encode(
+			array(
+				'success' => $success,
+				'message' => $success ? 'Done.' : 'Refused.',
+				'data'    => $data,
+			)
+		),
+	);
+}
+
+/**
+ * A shared contract example from tests/fixtures/contract/ (copied from Hum-Node).
+ *
+ * @param string $name Such as "ping".
+ * @return array
+ */
+function hum_tests_example( $name ) {
+	return json_decode( file_get_contents( __DIR__ . '/fixtures/contract/' . $name . '.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+}
+
+/**
+ * Saves a made-up connection for this shop, as connecting would.
+ *
+ * @param string $key    The key.
+ * @param string $secret The secret (made up).
+ * @return void
+ */
+function hum_tests_connect( $key = 'made-up-key', $secret = 'made-up-secret' ) {
+	HumForWooCommerce\Connection::save(
+		array(
+			'key'          => $key,
+			'organisation' => 'Sample Wholesale Co',
+			'connected_at' => '2026-12-22T04:26:40Z',
+			'verified'     => true,
+			'site_url'     => HumForWooCommerce\Connection::site_url(),
+			'rest_url'     => HumForWooCommerce\Connection::rest_url(),
+		),
+		$secret
 	);
 }
 
@@ -93,6 +153,9 @@ tests_add_filter(
 		add_filter( 'pre_http_request', 'hum_tests_watch_http', 1, 3 );
 		require_once WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
 		require_once hum_tests_plugin_file();
+		// Loaded with the others, as on a test shop, so its hooks are in place
+		// before WordPress's tests save the hooks (once, at the first test).
+		require_once dirname( __DIR__ ) . '/tools/hum-test-payment/hum-test-payment.php';
 	}
 );
 

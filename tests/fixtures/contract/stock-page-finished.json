@@ -1,0 +1,27 @@
+{
+  "name": "stock-page-finished",
+  "about": "The closing call of the same check: no items, and what the plugin found once every page was applied.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/stock/page",
+  "path": "/api/channels/woocommerce/v1/stock/page",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000780",
+    "X-Hum-Signature": "1a19c8eaa689e16bbe5fc1092d990356070b10d19fd33d4bd5ad8fc473420bd5"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000014\",\"plugin_version\":\"0.2.0\",\"check\":{\"check_id\":\"c2a7d9e4-51f3-4b8e-a6d0-000000000001\",\"kind\":\"nightly\",\"page\":2,\"finished\":{\"looked_at\":5,\"corrected\":1}},\"items\":[]}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Check recorded.",
+      "data": {
+        "items": []
+      }
+    }
+  }
+}

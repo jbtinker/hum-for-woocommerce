@@ -1,0 +1,27 @@
+{
+  "name": "disconnect-from-hum",
+  "about": "Someone clicked Disconnect in Hum. The plugin deletes the secret and stops every background job.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/disconnect",
+  "path": "/hum/v1/disconnect",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001980",
+    "X-Hum-Signature": "01695bb23784267cf6e7fd5341925bcbeddffa52f1215868331e89e649708e77"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000808\",\"reason\":\"disconnected_in_hum\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "disconnected": true
+      }
+    }
+  }
+}

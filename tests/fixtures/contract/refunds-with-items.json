@@ -1,0 +1,27 @@
+{
+  "name": "refunds-with-items",
+  "about": "One coffee from order 1003 refunded with Restock refunded items ticked: $19.80, its share after the 10% coupon. Quantities and amounts are positive here, though WooCommerce stores them negative.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/refunds",
+  "path": "/api/channels/woocommerce/v1/refunds",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000600",
+    "X-Hum-Signature": "b1018588979dfc2bd4514546a6f5d945011084b5426a3cdc62c71c92b93a3036"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000011\",\"plugin_version\":\"0.2.0\",\"refund\":{\"refund_id\":2001,\"order_id\":1003,\"number\":\"1003\",\"created_at\":\"2026-12-24T04:26:40Z\",\"amount\":\"19.80\",\"reason\":\"Changed their mind\",\"restock_items\":true,\"lines\":[{\"line_id\":10031,\"product_id\":101,\"sku\":\"HN-WOO-COFFEE\",\"name\":\"Sample Coffee Beans 1kg\",\"variation_id\":0,\"quantity\":1,\"total\":\"18\",\"total_tax\":\"1.8\"}],\"shipping_lines\":[],\"fee_lines\":[]}}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Received.",
+      "data": {
+        "result": "queued"
+      }
+    }
+  }
+}

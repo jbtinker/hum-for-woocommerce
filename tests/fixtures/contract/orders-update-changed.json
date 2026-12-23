@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-changed",
+  "about": "Hum has taken revision 2 of order 1001 (one jar of jam instead of two). A private note with what changed.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001560",
+    "X-Hum-Signature": "ac2d3dbe71411ad4ed148aa048848167002f25e147de6fad81a5118875d8b309"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000810\",\"event\":\"changed\",\"order_id\":1001,\"number\":\"1001\",\"at\":\"2026-12-23T05:28:20Z\",\"revision\":2,\"hum_orders\":[{\"number\":\"48213\",\"stage\":\"Pending\"}],\"summary\":\"Sample Strawberry Jam 250g: 2 units down to 1.\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-tracking-changed",
+  "about": "The tracking number on order 1001's shipment was corrected after dispatch. One more note to the shopper.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001620",
+    "X-Hum-Signature": "343a30cc533afb28f8ff7083d81435d8a4bab786e2301cd2781e6b39bbbeca04"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000811\",\"event\":\"tracking_changed\",\"order_id\":1001,\"number\":\"1001\",\"at\":\"2026-12-25T05:26:40Z\",\"hum_orders\":[{\"number\":\"48213\",\"stage\":\"Dispatched\"}],\"shipment\":{\"shipment_id\":\"48213-1\",\"hum_order\":\"48213\",\"dispatched_at\":\"2026-12-25T04:26:40Z\",\"method\":\"carrier\",\"carrier\":{\"name\":\"Australia Post\",\"tracking_number\":\"EX987654321AU\",\"tracking_url\":\"https://auspost.com.au/mypost/track/details/EX987654321AU\"},\"items\":[{\"line_id\":10011,\"sku\":\"HN-WOO-COFFEE\",\"quantity\":1},{\"line_id\":10012,\"sku\":\"HN-WOO-JAM\",\"quantity\":1}]},\"finished\":true}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

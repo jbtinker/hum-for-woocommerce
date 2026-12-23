@@ -1,0 +1,28 @@
+{
+  "name": "orders-gst-free-line",
+  "about": "Prices include GST. Rice is GST-free (tax class zero-rate, so its tax is 0), next to a coffee with GST, plus a $2.20 cold pack fee: $65.20.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/orders",
+  "path": "/api/channels/woocommerce/v1/orders",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000240",
+    "X-Hum-Signature": "81f00f229500744a8017030469ab9ef44b031f7334dd3797d5b57fb5ae2cacd9"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000005\",\"plugin_version\":\"0.2.0\",\"fetch_id\":null,\"order\":{\"order_id\":1005,\"number\":\"1005\",\"revision\":1,\"status\":\"processing\",\"created_at\":\"2026-12-23T05:06:40Z\",\"paid_at\":\"2026-12-23T05:07:40Z\",\"currency\":\"AUD\",\"prices_include_tax\":true,\"admin_url\":\"https://shop.example.com/wp-admin/admin.php?page=wc-orders&action=edit&id=1005\",\"customer_note\":\"\",\"contact\":{\"email\":\"sam.sample@example.com\",\"phone\":\"0491 570 156\"},\"shipping_address\":{\"first_name\":\"Sam\",\"last_name\":\"Sample\",\"company\":\"\",\"address_1\":\"1 Example Street\",\"address_2\":\"\",\"city\":\"Sampleton\",\"state\":\"VIC\",\"postcode\":\"3999\",\"country\":\"AU\",\"phone\":\"0491 570 156\"},\"lines\":[{\"line_id\":10051,\"product_id\":101,\"variation_id\":0,\"sku\":\"HN-WOO-COFFEE\",\"name\":\"Sample Coffee Beans 1kg\",\"quantity\":1,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"20\",\"subtotal_tax\":\"2\",\"total\":\"20\",\"total_tax\":\"2\",\"attributes\":[]},{\"line_id\":10052,\"product_id\":104,\"variation_id\":0,\"sku\":\"HN-WOO-RICE\",\"name\":\"Sample Basmati Rice 5kg\",\"quantity\":2,\"virtual\":false,\"tax_class\":\"zero-rate\",\"tax_status\":\"taxable\",\"subtotal\":\"30\",\"subtotal_tax\":\"0\",\"total\":\"30\",\"total_tax\":\"0\",\"attributes\":[]}],\"shipping_lines\":[{\"line_id\":10055,\"method_id\":\"flat_rate\",\"method_title\":\"Flat rate\",\"total\":\"10\",\"total_tax\":\"1\"}],\"fee_lines\":[{\"line_id\":10057,\"name\":\"Cold pack\",\"total\":\"2\",\"total_tax\":\"0.2\"}],\"coupon_lines\":[],\"discount_total\":\"0.00\",\"discount_tax\":\"0.00\",\"shipping_total\":\"10.00\",\"shipping_tax\":\"1.00\",\"total_tax\":\"3.20\",\"total\":\"65.20\"}}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Received.",
+      "data": {
+        "result": "queued",
+        "revision": 1
+      }
+    }
+  }
+}

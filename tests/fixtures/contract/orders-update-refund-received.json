@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-refund-received",
+  "about": "Refund 2001 has opened return RA-1203 in Hum for the coffee coming back.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001440",
+    "X-Hum-Signature": "d5bdeea39914c5a6b44df8f0087a54422c6091052315f2eb5b897ee8bea39f4d"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000804\",\"event\":\"refund_received\",\"order_id\":1003,\"number\":\"1003\",\"at\":\"2026-12-24T04:27:40Z\",\"hum_orders\":[{\"number\":\"48215\",\"stage\":\"Dispatched\"}],\"refund_id\":2001,\"result\":\"return_opened\",\"return_number\":\"RA-1203\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

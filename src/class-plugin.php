@@ -57,10 +57,15 @@ class Plugin {
 			return;
 		}
 
+		require_once __DIR__ . '/class-secret-box.php';
+		require_once __DIR__ . '/class-signature.php';
+		require_once __DIR__ . '/class-connection.php';
 		require_once __DIR__ . '/class-hum-client.php';
+		require_once __DIR__ . '/class-rest-api.php';
 		require_once __DIR__ . '/class-admin-page.php';
 
 		Admin_Page::register();
+		Rest_Api::register();
 		self::$running = true;
 	}
 
@@ -120,6 +125,16 @@ class Plugin {
 	 * @return void
 	 */
 	public static function deactivate() {
+		self::stop_background_work();
+	}
+
+	/**
+	 * Stops every background job the plugin queued (Action Scheduler, group
+	 * hum-for-woocommerce). Used by deactivation and by disconnecting.
+	 *
+	 * @return void
+	 */
+	public static function stop_background_work() {
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			as_unschedule_all_actions( '', array(), 'hum-for-woocommerce' );
 		}

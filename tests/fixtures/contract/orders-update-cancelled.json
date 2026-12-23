@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-cancelled",
+  "about": "Hum cancelled the rice on order 1005 (out of stock). A private note for the shop's staff only; the shop's order is not changed.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001320",
+    "X-Hum-Signature": "82a2850f4de542c06ca4904962127d8922aaa74ce5104f243d7c8a4271123c40"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000802\",\"event\":\"cancelled\",\"order_id\":1005,\"number\":\"1005\",\"at\":\"2026-12-24T05:26:40Z\",\"hum_orders\":[{\"number\":\"48217\",\"stage\":\"Picking\"}],\"reason\":\"Out of stock\",\"items\":[{\"line_id\":10052,\"sku\":\"HN-WOO-RICE\",\"quantity\":2}],\"finished\":false}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

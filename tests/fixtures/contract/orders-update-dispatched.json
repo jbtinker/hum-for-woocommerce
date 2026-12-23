@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-dispatched",
+  "about": "Everything on order 1001 has gone with Australia Post. finished is true, so the plugin adds a note to the shopper and completes the order.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001260",
+    "X-Hum-Signature": "f61bc9064b9c3eec78f931de0e1e2ff6bd078719312dece13fabeb1541ade0b0"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000900\",\"event\":\"dispatched\",\"order_id\":1001,\"number\":\"1001\",\"at\":\"2026-12-25T04:26:40Z\",\"hum_orders\":[{\"number\":\"48213\",\"stage\":\"Dispatched\"}],\"shipment\":{\"shipment_id\":\"48213-1\",\"hum_order\":\"48213\",\"dispatched_at\":\"2026-12-25T04:26:40Z\",\"method\":\"carrier\",\"carrier\":{\"name\":\"Australia Post\",\"tracking_number\":\"EX123456789AU\",\"tracking_url\":\"https://auspost.com.au/mypost/track/details/EX123456789AU\"},\"items\":[{\"line_id\":10011,\"sku\":\"HN-WOO-COFFEE\",\"quantity\":1},{\"line_id\":10012,\"sku\":\"HN-WOO-JAM\",\"quantity\":1}]},\"finished\":true}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "disconnect-from-shop",
+  "about": "The shop owner clicked Disconnect in the plugin. Hum deletes its copy of the secret.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/disconnect",
+  "path": "/api/channels/woocommerce/v1/disconnect",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000960",
+    "X-Hum-Signature": "1afcf2ad789fdcd7150cb70ba33e3a3a978d9156d2856e742cf9970514c0866f"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000017\",\"plugin_version\":\"0.2.0\",\"reason\":\"disconnected_in_shop\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Disconnected.",
+      "data": {
+        "disconnected": true
+      }
+    }
+  }
+}

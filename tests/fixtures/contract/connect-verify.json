@@ -1,0 +1,24 @@
+{
+  "name": "connect-verify",
+  "about": "While answering connect/exchange, Hum asks the shop at its rest_url to prove it started this connection. Unsigned: there's no secret yet. The proof is HMAC-SHA256 of the nonce, keyed with the code verifier.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/connect/verify",
+  "path": "/hum/v1/connect/verify",
+  "signed": false,
+  "secret": null,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": "{\"code_challenge\":\"nfKKTKGK_CyBlUqvMeEx2aNYk7QfdPznCTpP2R-nPEE\",\"nonce\":\"hvn_example_nonce_0123456789abcdef\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "proof": "5acb5a719391b540acc8ce0477dca2f95d1471878c46e868daecff0b7ecce482"
+      }
+    }
+  }
+}
