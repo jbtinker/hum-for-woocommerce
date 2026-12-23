@@ -29,6 +29,17 @@ class Secret_Box {
 	}
 
 	/**
+	 * A fingerprint of the encryption key, saved with the connection, so a
+	 * change of salts can be noticed without reading the secret. It can't be
+	 * turned back into the key.
+	 *
+	 * @return string
+	 */
+	public static function key_check(): string {
+		return hash_hmac( 'sha256', 'hum-for-woocommerce key check', self::key() );
+	}
+
+	/**
 	 * Encrypts a secret for saving.
 	 *
 	 * @param string $plain The secret as Hum issued it.

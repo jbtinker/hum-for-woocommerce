@@ -118,6 +118,29 @@ class Connection {
 	}
 
 	/**
+	 * What the owner must look at, worked out without reading the secret, so it
+	 * can be checked on every admin page: moved, connect_again, or null.
+	 *
+	 * @return string|null
+	 */
+	public static function needs_attention() {
+		$details = self::details();
+		if ( ! $details ) {
+			return null;
+		}
+
+		if ( self::has_moved( $details ) ) {
+			return self::MOVED;
+		}
+
+		if ( isset( $details['key_check'] ) && ! hash_equals( (string) $details['key_check'], Secret_Box::key_check() ) ) {
+			return self::CONNECT_AGAIN;
+		}
+
+		return null;
+	}
+
+	/**
 	 * Whether the shop's address has changed since it connected (a copied site).
 	 *
 	 * @param array $details From details().
@@ -166,6 +189,7 @@ class Connection {
 	 * @return void
 	 */
 	public static function save( array $details, string $secret ) {
+		$details['key_check'] = Secret_Box::key_check();
 		update_option( Options::SECRET, Secret_Box::seal( $secret ), false );
 		update_option( Options::CONNECTION, $details, false );
 	}
@@ -292,7 +316,7 @@ class Connection {
 		$pending[ $user_id ]['expires'] = time() + self::EXCHANGE_SECONDS;
 		self::save_pending( $pending );
 
-		$before = self::details();
+		$before = self::fresh( Options::CONNECTION );
 		if ( function_exists( 'set_time_limit' ) ) {
 			set_time_limit( self::EXCHANGE_SECONDS );
 		}
@@ -316,6 +340,7 @@ class Connection {
 
 		// Disconnect (here or from Hum) while the code was being swapped wins:
 		// it cleared the connection under way, so nothing is saved.
+		// Read from the database: the change, if any, was made by another request.
 		$interrupted = ! isset( self::pending()[ $user_id ] );
 		self::forget_pending( $user_id );
 
@@ -326,7 +351,9 @@ class Connection {
 		if ( is_wp_error( $answer ) || ! $answer['success'] ) {
 			// Two returns at the same moment can both swap the code: one saves,
 			// the other is refused. Say what really happened.
-			if ( self::CONNECTED === self::status() && self::details() !== $before ) {
+			// Read from the database: the other return ran in another request.
+			self::fresh( Options::SECRET );
+			if ( self::fresh( Options::CONNECTION ) !== $before && self::CONNECTED === self::status() ) {
 				return 'connected';
 			}
 
@@ -357,7 +384,10 @@ class Connection {
 			$data['secret']
 		);
 
-		self::check_in();
+		$check_in = Hum_Client::read_answer( self::check_in() );
+		if ( $check_in && ! $check_in['success'] ) {
+			return 'check_in_refused';
+		}
 
 		return empty( $data['verified'] ) ? 'connected_unverified' : 'connected';
 	}
@@ -367,10 +397,10 @@ class Connection {
 	 * secret works, and Hum then pings the shop to see whether it can reach it.
 	 * The full check-in every 5 minutes, which also collects updates, is HN-899's.
 	 *
-	 * @return void
+	 * @return array|\WP_Error Hum's response, from Hum_Client::post().
 	 */
 	public static function check_in() {
-		Hum_Client::post(
+		return Hum_Client::post(
 			'updates',
 			array(
 				'confirm'  => array(),
@@ -452,12 +482,29 @@ class Connection {
 	}
 
 	/**
+	 * An option as the database has it now, not as this request cached it.
+	 * Connecting takes several seconds, and another request (a second tab, a
+	 * Disconnect, Hum's own disconnect) can change these options meanwhile.
+	 *
+	 * @param string $name An option of the plugin's.
+	 * @return mixed
+	 */
+	private static function fresh( string $name ) {
+		wp_cache_delete( $name, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+
+		return get_option( $name );
+	}
+
+	/**
 	 * Connections under way, by WordPress user, without the expired ones.
+	 * Always read from the database, so one request doesn't write back another's
+	 * stale copy.
 	 *
 	 * @return array[]
 	 */
 	private static function pending(): array {
-		$pending = get_option( Options::PENDING, array() );
+		$pending = self::fresh( Options::PENDING );
 		if ( ! is_array( $pending ) ) {
 			return array();
 		}

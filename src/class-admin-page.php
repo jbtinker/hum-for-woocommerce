@@ -33,6 +33,7 @@ class Admin_Page {
 	public static function register() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'handle_return' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'attention_notice' ) );
 		add_action( 'admin_post_' . self::CONNECT, array( __CLASS__, 'handle_connect' ) );
 		add_action( 'admin_post_' . self::DISCONNECT, array( __CLASS__, 'handle_disconnect' ) );
 		add_action( 'admin_post_' . self::FORGET, array( __CLASS__, 'handle_forget_copy' ) );
@@ -172,6 +173,36 @@ class Admin_Page {
 	}
 
 	/**
+	 * On every other admin page: a notice when nothing is going to Hum because
+	 * the shop has moved (a copy?) or must connect again, so it never stops quietly.
+	 *
+	 * @return void
+	 */
+	public static function attention_notice() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only checks which page this is.
+		$on_this_page = isset( $_GET['page'] ) && self::SLUG === $_GET['page'];
+		if ( $on_this_page || ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		$attention = Connection::needs_attention();
+		if ( Connection::MOVED === $attention ) {
+			$text = __( 'Hum for WooCommerce: this shop\'s address has changed since it connected, so nothing is being sent to Hum. Is this the real shop or a copy?', 'hum-for-woocommerce' );
+		} elseif ( Connection::CONNECT_AGAIN === $attention ) {
+			$text = __( 'Hum for WooCommerce: please connect again. Nothing is being sent to Hum until you do.', 'hum-for-woocommerce' );
+		} else {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-warning"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+			esc_html( $text ),
+			esc_url( self::url() ),
+			esc_html__( 'Open WooCommerce > Hum', 'hum-for-woocommerce' )
+		);
+	}
+
+	/**
 	 * Draws the page.
 	 *
 	 * @return void
@@ -247,6 +278,7 @@ class Admin_Page {
 			'disconnected_here'    => array( 'warning', __( 'This shop is disconnected here. Hum couldn\'t be reached, so it will find out the next time it calls the shop. Orders already in Hum stay there.', 'hum-for-woocommerce' ) ),
 			'disconnected_refused' => array( 'warning', __( 'This shop is disconnected here. Hum didn\'t confirm it had disconnected too, so check the shop in Hum. Orders already in Hum stay there.', 'hum-for-woocommerce' ) ),
 			'already_disconnected' => array( 'success', __( 'This shop is disconnected from Hum.', 'hum-for-woocommerce' ) ),
+			'check_in_refused'     => array( 'warning', __( 'This shop is connected to Hum, but Hum refused its first check-in. If this stays, disconnect and connect again.', 'hum-for-woocommerce' ) ),
 			'in_progress'          => array( 'warning', __( 'Connecting is still finishing. Refresh this page in a minute.', 'hum-for-woocommerce' ) ),
 			'interrupted'          => array( 'warning', __( 'The shop was disconnected while it was connecting, so the connection wasn\'t saved. Click Connect to Hum to start again.', 'hum-for-woocommerce' ) ),
 			'copy_forgotten'       => array( 'success', __( 'This copy has forgotten its connection to Hum and will send nothing. The real shop is still connected.', 'hum-for-woocommerce' ) ),

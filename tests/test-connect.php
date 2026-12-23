@@ -470,9 +470,11 @@ class Test_Connect extends WP_UnitTestCase {
 	}
 
 	public function test_a_disconnect_while_connecting_saves_nothing() {
-		$query  = $this->start();
+		$query = $this->start();
+		// Another request disconnects: the rows go, this request's cache doesn't know.
 		$during = function ( $preempt ) {
-			Connection::clear();
+			global $wpdb;
+			$wpdb->delete( $wpdb->options, array( 'option_name' => Options::PENDING ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- behind this request's cache, as another request would.
 			return $preempt;
 		};
 		add_filter( 'pre_http_request', $during, 0 );
@@ -519,6 +521,115 @@ class Test_Connect extends WP_UnitTestCase {
 		$this->assertCount( 1, $GLOBALS['hum_tests_plugin_calls'], 'Tried once, never again.' );
 
 		$this->assertSame( 'warning', Admin_Page::notice( 'disconnected_here' )['type'] );
+	}
+
+	public function test_two_returns_at_once_say_connected_when_the_other_one_connected() {
+		$query = $this->start();
+
+		// Another request, for the same return, saves the connection meanwhile;
+		// this request's swap of the same code is then refused.
+		$during = function ( $preempt ) {
+			global $wpdb;
+			$details = array(
+				'key'          => 'hwk_example_0001',
+				'organisation' => 'Sample Wholesale Co',
+				'connected_at' => '2026-12-22T04:26:40Z',
+				'verified'     => true,
+				'site_url'     => Connection::site_url(),
+				'rest_url'     => Connection::rest_url(),
+				'key_check'    => HumForWooCommerce\Secret_Box::key_check(),
+			);
+			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- behind this request's cache, as another request would.
+				$wpdb->options,
+				array(
+					'option_name'  => Options::SECRET,
+					'option_value' => HumForWooCommerce\Secret_Box::seal( 'made-up-secret' ),
+					'autoload'     => 'off',
+				)
+			);
+			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- behind this request's cache, as another request would.
+				$wpdb->options,
+				array(
+					'option_name'  => Options::CONNECTION,
+					'option_value' => maybe_serialize( $details ),
+					'autoload'     => 'off',
+				)
+			);
+			return $preempt;
+		};
+		add_filter( 'pre_http_request', $during, 0 );
+		$GLOBALS['hum_tests_http_answers'] = array( hum_tests_hum_answer( 400, false, array( 'code' => 'invalid_code' ) ) );
+
+		$result = Connection::finish(
+			$this->user_id,
+			array(
+				'code'  => 'hcc_made_up',
+				'state' => $query['state'],
+			)
+		);
+		remove_filter( 'pre_http_request', $during, 0 );
+
+		$this->assertSame( 'connected', $result );
+	}
+
+	public function test_a_refused_first_check_in_says_so() {
+		$query                             = $this->start();
+		$GLOBALS['hum_tests_http_answers'] = array( $this->exchange_answer(), hum_tests_hum_answer( 401, false, array( 'code' => 'not_authorised' ) ) );
+
+		$result = Connection::finish(
+			$this->user_id,
+			array(
+				'code'  => 'hcc_made_up',
+				'state' => $query['state'],
+			)
+		);
+
+		$this->assertSame( 'check_in_refused', $result );
+		$this->assertSame( 'warning', Admin_Page::notice( $result )['type'] );
+	}
+
+	public function test_the_secret_is_never_in_the_plugins_settings_as_saved() {
+		hum_tests_connect( 'hwk_made_up', 'made-up-secret-not-in-exports' );
+
+		global $wpdb;
+		$rows = $wpdb->get_col( "SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE 'hum\\_for\\_woocommerce%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertNotEmpty( $rows );
+		$this->assertStringNotContainsString( 'made-up-secret-not-in-exports', implode( "\n", $rows ) );
+
+		foreach ( Options::all() as $option ) {
+			$this->assertStringNotContainsString( 'made-up-secret-not-in-exports', (string) maybe_serialize( get_option( $option ) ), $option );
+		}
+	}
+
+	public function test_other_admin_pages_say_when_nothing_is_going_to_hum() {
+		hum_tests_connect();
+
+		ob_start();
+		Admin_Page::attention_notice();
+		$this->assertSame( '', ob_get_clean(), 'Nothing to say while connected.' );
+
+		update_option( 'home', 'https://staging.example.com' );
+		ob_start();
+		Admin_Page::attention_notice();
+		$this->assertStringContainsString( 'real shop or a copy', ob_get_clean() );
+
+		update_option( 'home', 'http://example.org' );
+		$other_salts = function ( $salt ) {
+			return 'made-up-new-salt-' . $salt;
+		};
+		add_filter( 'salt', $other_salts );
+		ob_start();
+		Admin_Page::attention_notice();
+		$notice = ob_get_clean();
+		remove_filter( 'salt', $other_salts );
+		$this->assertStringContainsString( 'please connect again', $notice );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		add_filter( 'salt', $other_salts );
+		ob_start();
+		Admin_Page::attention_notice();
+		$this->assertSame( '', ob_get_clean(), 'Only for people who manage WooCommerce.' );
+		remove_filter( 'salt', $other_salts );
 	}
 
 	public function test_disconnect_says_so_when_hum_answers_without_confirming() {
