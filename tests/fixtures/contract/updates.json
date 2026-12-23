@@ -1,0 +1,92 @@
+{
+  "name": "updates",
+  "about": "The plugin's check-in every 5 minutes. It confirms what it handled from the last answer and reports the shop's state; Hum answers with anything it couldn't push.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/updates",
+  "path": "/api/channels/woocommerce/v1/updates",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000840",
+    "X-Hum-Signature": "de3644213a47bb356cc129190ab276319de6d146389c8c209c08bc693b6e597d"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000015\",\"plugin_version\":\"0.2.0\",\"confirm\":[\"0b6c3f2e-8d1a-4c57-9e0f-000000000899\"],\"versions\":{\"plugin\":\"0.2.0\",\"woocommerce\":\"11.3.2\",\"wordpress\":\"7.0.1\",\"php\":\"8.3.14\"},\"shop\":{\"site_url\":\"https://shop.example.com\",\"rest_url\":\"https://shop.example.com/wp-json/hum/v1/\",\"currency\":\"AUD\",\"prices_include_tax\":true,\"order_storage\":\"hpos\",\"scheduler_running\":true,\"manage_stock_off\":3,\"stock_buffer\":2,\"queue\":{\"waiting\":0,\"stuck\":0}}}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "updates": [
+          {
+            "call": "orders/update",
+            "body": {
+              "id": "0b6c3f2e-8d1a-4c57-9e0f-000000000900",
+              "event": "dispatched",
+              "order_id": 1001,
+              "number": "1001",
+              "at": "2026-12-25T04:26:40Z",
+              "hum_orders": [
+                {
+                  "number": "48213",
+                  "stage": "Dispatched"
+                }
+              ],
+              "shipment": {
+                "shipment_id": "48213-1",
+                "hum_order": "48213",
+                "dispatched_at": "2026-12-25T04:26:40Z",
+                "method": "carrier",
+                "carrier": {
+                  "name": "Australia Post",
+                  "tracking_number": "EX123456789AU",
+                  "tracking_url": "https://auspost.com.au/mypost/track/details/EX123456789AU"
+                },
+                "items": [
+                  {
+                    "line_id": 10011,
+                    "sku": "HN-WOO-COFFEE",
+                    "quantity": 1
+                  },
+                  {
+                    "line_id": 10012,
+                    "sku": "HN-WOO-JAM",
+                    "quantity": 1
+                  }
+                ]
+              },
+              "finished": true
+            }
+          },
+          {
+            "call": "stock",
+            "body": {
+              "id": "0b6c3f2e-8d1a-4c57-9e0f-000000000901",
+              "items": [
+                {
+                  "product_id": 101,
+                  "variation_id": 0,
+                  "sku": "HN-WOO-COFFEE",
+                  "available": 45,
+                  "as_of": "2026-12-25T04:27:40Z"
+                },
+                {
+                  "product_id": 102,
+                  "variation_id": 0,
+                  "sku": "HN-WOO-TEA",
+                  "available": 118,
+                  "as_of": "2026-12-25T04:27:40Z"
+                }
+              ]
+            }
+          }
+        ],
+        "more": false,
+        "next_check_seconds": 300
+      }
+    }
+  }
+}

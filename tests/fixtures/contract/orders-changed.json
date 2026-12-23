@@ -1,0 +1,28 @@
+{
+  "name": "orders-changed",
+  "about": "Order 1001 changed in the shop: one jar of jam instead of two. The whole order is sent again as revision 2.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/orders",
+  "path": "/api/channels/woocommerce/v1/orders",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000480",
+    "X-Hum-Signature": "22c021f5eb56b7f3eb9193d936cf2eeee82054ff05ca86a6713127a32077bbb7"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000009\",\"plugin_version\":\"0.2.0\",\"fetch_id\":null,\"order\":{\"order_id\":1001,\"number\":\"1001\",\"revision\":2,\"status\":\"processing\",\"created_at\":\"2026-12-23T04:26:40Z\",\"paid_at\":\"2026-12-23T04:27:40Z\",\"currency\":\"AUD\",\"prices_include_tax\":true,\"admin_url\":\"https://shop.example.com/wp-admin/admin.php?page=wc-orders&action=edit&id=1001\",\"customer_note\":\"Please leave it at the side door.\",\"contact\":{\"email\":\"sam.sample@example.com\",\"phone\":\"0491 570 156\"},\"shipping_address\":{\"first_name\":\"Sam\",\"last_name\":\"Sample\",\"company\":\"\",\"address_1\":\"1 Example Street\",\"address_2\":\"\",\"city\":\"Sampleton\",\"state\":\"VIC\",\"postcode\":\"3999\",\"country\":\"AU\",\"phone\":\"0491 570 156\"},\"lines\":[{\"line_id\":10011,\"product_id\":101,\"variation_id\":0,\"sku\":\"HN-WOO-COFFEE\",\"name\":\"Sample Coffee Beans 1kg\",\"quantity\":1,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"20\",\"subtotal_tax\":\"2\",\"total\":\"20\",\"total_tax\":\"2\",\"attributes\":[]},{\"line_id\":10012,\"product_id\":108,\"variation_id\":0,\"sku\":\"HN-WOO-JAM\",\"name\":\"Sample Strawberry Jam 250g\",\"quantity\":1,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"9.090909\",\"subtotal_tax\":\"0.909091\",\"total\":\"9.090909\",\"total_tax\":\"0.909091\",\"attributes\":[]}],\"shipping_lines\":[{\"line_id\":10015,\"method_id\":\"flat_rate\",\"method_title\":\"Flat rate\",\"total\":\"10\",\"total_tax\":\"1\"}],\"fee_lines\":[],\"coupon_lines\":[],\"discount_total\":\"0.00\",\"discount_tax\":\"0.00\",\"shipping_total\":\"10.00\",\"shipping_tax\":\"1.00\",\"total_tax\":\"3.91\",\"total\":\"43.00\"}}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Received.",
+      "data": {
+        "result": "queued",
+        "revision": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "orders-percent-coupon",
+  "about": "Prices include GST, with a 10% coupon. subtotal is before the coupon and total after it, both without GST. The coupon is in the lines once: never take discount_total off again.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/orders",
+  "path": "/api/channels/woocommerce/v1/orders",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000120",
+    "X-Hum-Signature": "de756a0c862d3caeffafdf57f473790f645a07cd88bfe39b42b5dfac964d29ef"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000003\",\"plugin_version\":\"0.2.0\",\"fetch_id\":null,\"order\":{\"order_id\":1003,\"number\":\"1003\",\"revision\":1,\"status\":\"processing\",\"created_at\":\"2026-12-23T04:46:40Z\",\"paid_at\":\"2026-12-23T04:47:40Z\",\"currency\":\"AUD\",\"prices_include_tax\":true,\"admin_url\":\"https://shop.example.com/wp-admin/admin.php?page=wc-orders&action=edit&id=1003\",\"customer_note\":\"\",\"contact\":{\"email\":\"sam.sample@example.com\",\"phone\":\"0491 570 156\"},\"shipping_address\":{\"first_name\":\"Sam\",\"last_name\":\"Sample\",\"company\":\"\",\"address_1\":\"1 Example Street\",\"address_2\":\"\",\"city\":\"Sampleton\",\"state\":\"VIC\",\"postcode\":\"3999\",\"country\":\"AU\",\"phone\":\"0491 570 156\"},\"lines\":[{\"line_id\":10031,\"product_id\":101,\"variation_id\":0,\"sku\":\"HN-WOO-COFFEE\",\"name\":\"Sample Coffee Beans 1kg\",\"quantity\":2,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"40\",\"subtotal_tax\":\"4\",\"total\":\"36\",\"total_tax\":\"3.6\",\"attributes\":[]},{\"line_id\":10032,\"product_id\":102,\"variation_id\":0,\"sku\":\"HN-WOO-TEA\",\"name\":\"Sample Green Tea, 100 bags\",\"quantity\":1,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"10\",\"subtotal_tax\":\"1\",\"total\":\"9\",\"total_tax\":\"0.9\",\"attributes\":[]}],\"shipping_lines\":[{\"line_id\":10035,\"method_id\":\"flat_rate\",\"method_title\":\"Flat rate\",\"total\":\"10\",\"total_tax\":\"1\"}],\"fee_lines\":[],\"coupon_lines\":[{\"line_id\":10038,\"code\":\"SAMPLE10\",\"discount_type\":\"percent\",\"amount\":\"10\",\"discount\":\"5\",\"discount_tax\":\"0.5\"}],\"discount_total\":\"5.00\",\"discount_tax\":\"0.50\",\"shipping_total\":\"10.00\",\"shipping_tax\":\"1.00\",\"total_tax\":\"5.50\",\"total\":\"60.50\"}}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Received.",
+      "data": {
+        "result": "queued",
+        "revision": 1
+      }
+    }
+  }
+}

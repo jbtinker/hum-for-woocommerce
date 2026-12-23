@@ -3,7 +3,7 @@
  * Plugin Name:          Hum for WooCommerce
  * Plugin URI:           https://simplyhum.com
  * Description:          Connects a WooCommerce shop to Hum, so paid orders go through Hum's pick, pack and dispatch and the shop shows Hum's stock.
- * Version:              0.1.0
+ * Version:              0.2.0
  * Requires at least:    7.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -25,7 +25,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HUM_FOR_WOOCOMMERCE_VERSION', '0.1.0' );
+define( 'HUM_FOR_WOOCOMMERCE_VERSION', '0.2.0' );
 define( 'HUM_FOR_WOOCOMMERCE_FILE', __FILE__ );
 
 require_once __DIR__ . '/src/class-requirements.php';

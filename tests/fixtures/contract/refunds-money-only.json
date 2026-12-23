@@ -1,0 +1,27 @@
+{
+  "name": "refunds-money-only",
+  "about": "Half the shipping on order 1002 refunded, with no items: Hum only notes it.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/refunds",
+  "path": "/api/channels/woocommerce/v1/refunds",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000660",
+    "X-Hum-Signature": "680f5abf0ffcadaf572b1dc419b48486b1050ff071908f8001f19ae87f982858"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000012\",\"plugin_version\":\"0.2.0\",\"refund\":{\"refund_id\":2002,\"order_id\":1002,\"number\":\"1002\",\"created_at\":\"2026-12-24T05:26:40Z\",\"amount\":\"5.50\",\"reason\":\"Late delivery\",\"restock_items\":false,\"lines\":[],\"shipping_lines\":[{\"line_id\":10025,\"total\":\"5\",\"total_tax\":\"0.5\"}],\"fee_lines\":[]}}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Received.",
+      "data": {
+        "result": "queued"
+      }
+    }
+  }
+}

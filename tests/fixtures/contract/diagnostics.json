@@ -1,0 +1,27 @@
+{
+  "name": "diagnostics",
+  "about": "A report the shop owner chose to send. No shopper's details and no secret.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/diagnostics",
+  "path": "/api/channels/woocommerce/v1/diagnostics",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000900",
+    "X-Hum-Signature": "85341677f1c44df25c926428498d63cc006e2ea2aa854f217c0e04176dcbeaa3"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000016\",\"plugin_version\":\"0.2.0\",\"report\":{\"versions\":{\"plugin\":\"0.2.0\",\"woocommerce\":\"11.3.2\",\"wordpress\":\"7.0.1\",\"php\":\"8.3.14\"},\"order_storage\":\"hpos\",\"permalinks\":\"post_name\",\"scheduler_running\":true,\"queue\":{\"waiting\":2,\"stuck\":1,\"failed_last_7_days\":4},\"settings\":{\"stock_buffer\":2,\"products_with_own_buffer\":5},\"active_plugins\":[\"WooCommerce 11.3.2\",\"Hum for WooCommerce 0.2.0\",\"Sample Shipping Rates 2.1.0\"],\"recent_errors\":[{\"at\":\"2026-12-23T03:26:40Z\",\"call\":\"orders\",\"order_id\":1000,\"message\":\"Hum didn't answer within 15 seconds. Trying again in 5 minutes.\"}]}}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Thanks. Quote D-4K7Q to Hum support.",
+      "data": {
+        "reference": "D-4K7Q"
+      }
+    }
+  }
+}

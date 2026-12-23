@@ -1,0 +1,28 @@
+{
+  "name": "stock-check",
+  "about": "Someone clicked Check stock now in Hum. The plugin starts a full check, which it reports through stock/page.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/stock/check",
+  "path": "/hum/v1/stock/check",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001800",
+    "X-Hum-Signature": "86546c6c25033a28536c0be98a46da953f8c625e03ca75306ce608531a553ff1"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000805\",\"kind\":\"requested\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "started": true,
+        "check_id": "c2a7d9e4-51f3-4b8e-a6d0-000000000002"
+      }
+    }
+  }
+}

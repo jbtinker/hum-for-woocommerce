@@ -1,0 +1,28 @@
+{
+  "name": "orders-fixed-coupon",
+  "about": "Prices without GST, a $5.00 off the cart coupon spread by WooCommerce over two lines ($3.00 and $2.00), and free shipping: $49.50.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/orders",
+  "path": "/api/channels/woocommerce/v1/orders",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798000180",
+    "X-Hum-Signature": "0aa13e79ab2e0993af5fcc153fc73816854672d729500d7bfde04cff703511ae"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000004\",\"plugin_version\":\"0.2.0\",\"fetch_id\":null,\"order\":{\"order_id\":1004,\"number\":\"1004\",\"revision\":1,\"status\":\"processing\",\"created_at\":\"2026-12-23T04:56:40Z\",\"paid_at\":\"2026-12-23T04:57:40Z\",\"currency\":\"AUD\",\"prices_include_tax\":false,\"admin_url\":\"https://shop.example.com/wp-admin/admin.php?page=wc-orders&action=edit&id=1004\",\"customer_note\":\"\",\"contact\":{\"email\":\"sam.sample@example.com\",\"phone\":\"0491 570 156\"},\"shipping_address\":{\"first_name\":\"Sam\",\"last_name\":\"Sample\",\"company\":\"\",\"address_1\":\"1 Example Street\",\"address_2\":\"\",\"city\":\"Sampleton\",\"state\":\"VIC\",\"postcode\":\"3999\",\"country\":\"AU\",\"phone\":\"0491 570 156\"},\"lines\":[{\"line_id\":10041,\"product_id\":103,\"variation_id\":0,\"sku\":\"HN-WOO-HAMPER\",\"name\":\"Sample Breakfast Hamper\",\"quantity\":1,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"30\",\"subtotal_tax\":\"3\",\"total\":\"27\",\"total_tax\":\"2.7\",\"attributes\":[]},{\"line_id\":10042,\"product_id\":109,\"variation_id\":0,\"sku\":\"HN-WOO-HONEY\",\"name\":\"Sample Honey 500g\",\"quantity\":1,\"virtual\":false,\"tax_class\":\"\",\"tax_status\":\"taxable\",\"subtotal\":\"20\",\"subtotal_tax\":\"2\",\"total\":\"18\",\"total_tax\":\"1.8\",\"attributes\":[]}],\"shipping_lines\":[{\"line_id\":10045,\"method_id\":\"free_shipping\",\"method_title\":\"Free shipping\",\"total\":\"0\",\"total_tax\":\"0\"}],\"fee_lines\":[],\"coupon_lines\":[{\"line_id\":10048,\"code\":\"SAVE5\",\"discount_type\":\"fixed_cart\",\"amount\":\"5\",\"discount\":\"5\",\"discount_tax\":\"0.5\"}],\"discount_total\":\"5.00\",\"discount_tax\":\"0.50\",\"shipping_total\":\"0.00\",\"shipping_tax\":\"0.00\",\"total_tax\":\"4.50\",\"total\":\"49.50\"}}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Received.",
+      "data": {
+        "result": "queued",
+        "revision": 1
+      }
+    }
+  }
+}

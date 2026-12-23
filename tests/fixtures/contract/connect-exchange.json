@@ -1,0 +1,30 @@
+{
+  "name": "connect-exchange",
+  "about": "One of the two unsigned calls: the plugin swaps the one-time code for the key and secret, proving with the code verifier that it started the connection.",
+  "direction": "plugin-to-hum",
+  "method": "POST",
+  "url": "https://app.simplyhum.com/api/channels/woocommerce/v1/connect/exchange",
+  "path": "/api/channels/woocommerce/v1/connect/exchange",
+  "signed": false,
+  "secret": null,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": "{\"code\":\"hcc_example_one_time_code_AbCdEfGhIjKlMnOp\",\"code_verifier\":\"exampleCodeVerifier0123456789abcdefghijklmn\",\"site_url\":\"https://shop.example.com\",\"rest_url\":\"https://shop.example.com/wp-json/hum/v1/\",\"plugin_version\":\"0.2.0\",\"versions\":{\"plugin\":\"0.2.0\",\"woocommerce\":\"11.3.2\",\"wordpress\":\"7.0.1\",\"php\":\"8.3.14\"},\"shop\":{\"name\":\"Sample Pantry\",\"currency\":\"AUD\",\"prices_include_tax\":true,\"timezone\":\"Australia/Melbourne\"}}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "Connected.",
+      "data": {
+        "key": "hwk_example_0001",
+        "secret": "hws_example_secret_not_real_0123456789abcdef",
+        "organisation": {
+          "name": "Sample Wholesale Co"
+        },
+        "connected_at": "2026-12-22T04:26:40Z",
+        "verified": true
+      }
+    }
+  }
+}

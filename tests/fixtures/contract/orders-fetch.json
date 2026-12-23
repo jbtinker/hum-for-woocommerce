@@ -1,0 +1,28 @@
+{
+  "name": "orders-fetch",
+  "about": "Re-pull: Hum asks for order 1005 again. The plugin sends it through orders, with fetch_id set to this call's ID.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/fetch",
+  "path": "/hum/v1/orders/fetch",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001860",
+    "X-Hum-Signature": "716111422fb74a7779d435f1a6bb85402a32a742e8d7175ca462b9ebd4426f50"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000806\",\"order_ids\":[1005],\"since\":null}",
+  "response": {
+    "status": 202,
+    "body": {
+      "success": true,
+      "message": "Queued.",
+      "data": {
+        "queued": 1,
+        "not_found": []
+      }
+    }
+  }
+}

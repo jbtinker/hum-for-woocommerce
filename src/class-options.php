@@ -16,6 +16,8 @@ class Options {
 
 	const VERSION    = 'hum_for_woocommerce_version';
 	const CONNECTION = 'hum_for_woocommerce_connection';
+	const SECRET     = 'hum_for_woocommerce_secret';
+	const PENDING    = 'hum_for_woocommerce_pending';
 
 	const DEFAULT_HUM_URL = 'https://app.simplyhum.com';
 
@@ -26,12 +28,13 @@ class Options {
 	 * @return string[]
 	 */
 	public static function all() {
-		return array( self::VERSION, self::CONNECTION );
+		return array( self::VERSION, self::CONNECTION, self::SECRET, self::PENDING );
 	}
 
 	/**
-	 * Whether the shop owner has connected this shop to Hum.
-	 * Nothing is sent to Hum until this is true.
+	 * Whether the shop owner has connected this shop to Hum: a key and a saved
+	 * (encrypted) secret. Nothing is sent to Hum until this is true.
+	 * Connection::status() says whether that connection can be used.
 	 *
 	 * @return bool
 	 */
@@ -40,7 +43,7 @@ class Options {
 
 		return is_array( $connection )
 			&& ! empty( $connection['key'] )
-			&& ! empty( $connection['secret'] );
+			&& '' !== (string) get_option( self::SECRET, '' );
 	}
 
 	/**

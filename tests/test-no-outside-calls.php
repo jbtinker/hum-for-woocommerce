@@ -20,23 +20,20 @@ class Test_No_Outside_Calls extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		delete_option( Options::CONNECTION );
+		foreach ( Options::all() as $option ) {
+			delete_option( $option );
+		}
 		$GLOBALS['hum_tests_plugin_calls']       = array();
 		$GLOBALS['hum_tests_plugin_call_args']   = array();
 		$GLOBALS['hum_tests_http_response_code'] = 200;
+		$GLOBALS['hum_tests_http_answers']       = array();
 	}
 
 	/**
 	 * Saves a made-up connection.
 	 */
 	private function connect() {
-		update_option(
-			Options::CONNECTION,
-			array(
-				'key'    => 'made-up-key',
-				'secret' => 'made-up-secret',
-			)
-		);
+		hum_tests_connect();
 	}
 
 	public function test_loading_wordpress_with_the_plugin_sent_nothing() {
@@ -128,7 +125,12 @@ class Test_No_Outside_Calls extends WP_UnitTestCase {
 			);
 
 			ob_start();
-			call_user_func( $found['callback'] );
+			try {
+				call_user_func( $found['callback'] );
+			} catch ( WPDieException $e ) {
+				// A button's handler stops without its nonce. Still checked for calls below.
+				unset( $e );
+			}
 			ob_end_clean();
 		}
 

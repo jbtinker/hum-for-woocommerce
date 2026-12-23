@@ -1,0 +1,27 @@
+{
+  "name": "orders-update-change-refused",
+  "about": "Revision 3 of order 1001 (the cancellation) arrived after Hum had packed it. Nothing changed in Hum; the plugin adds a private note.",
+  "direction": "hum-to-plugin",
+  "method": "POST",
+  "url": "https://shop.example.com/wp-json/hum/v1/orders/update",
+  "path": "/hum/v1/orders/update",
+  "signed": true,
+  "secret": "hws_example_secret_not_real_0123456789abcdef",
+  "headers": {
+    "Content-Type": "application/json",
+    "X-Hum-Key": "hwk_example_0001",
+    "X-Hum-Timestamp": "1798001380",
+    "X-Hum-Signature": "084c0218ce1052a28590721b17b4d5303047e86e1676a70c1c995ea72b056140"
+  },
+  "body": "{\"id\":\"0b6c3f2e-8d1a-4c57-9e0f-000000000803\",\"event\":\"change_refused\",\"order_id\":1001,\"number\":\"1001\",\"at\":\"2026-12-24T08:13:20Z\",\"revision\":3,\"hum_orders\":[{\"number\":\"48213\",\"stage\":\"Packed\"}],\"reason\":\"Too late to change: Hum has already packed this order.\"}",
+  "response": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "message": "",
+      "data": {
+        "result": "applied"
+      }
+    }
+  }
+}
