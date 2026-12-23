@@ -30,6 +30,12 @@ class Connection {
 	const PENDING_SECONDS = 600;
 
 	/**
+	 * How long swapping the code may take, from the owner's return: at most
+	 * three tries of connect/exchange, each waiting up to 10 seconds.
+	 */
+	const EXCHANGE_SECONDS = 120;
+
+	/**
 	 * The shop's address, as sent to Hum: home_url(), in the scheme the site is
 	 * set up with (not the scheme of the page being looked at).
 	 *
@@ -112,14 +118,26 @@ class Connection {
 	}
 
 	/**
-	 * Whether the shop's address, or the address Hum calls it at, has changed since it connected.
+	 * Whether the shop's address has changed since it connected (a copied site).
 	 *
 	 * @param array $details From details().
 	 * @return bool
 	 */
 	private static function has_moved( array $details ): bool {
-		return self::normalise( $details['site_url'] ?? '' ) !== self::normalise( self::site_url() )
-			|| self::normalise( $details['rest_url'] ?? '' ) !== self::normalise( self::rest_url() );
+		return self::normalise( $details['site_url'] ?? '' ) !== self::normalise( self::site_url() );
+	}
+
+	/**
+	 * Whether only the address Hum calls the shop at has changed, such as after
+	 * a change of permalinks. The shop is the same, so sending carries on, but
+	 * Hum stops calling it until the owner connects again.
+	 *
+	 * @return bool
+	 */
+	public static function rest_url_changed(): bool {
+		$details = self::details();
+
+		return null !== $details && self::normalise( $details['rest_url'] ?? '' ) !== self::normalise( self::rest_url() );
 	}
 
 	/**
@@ -169,19 +187,24 @@ class Connection {
 	 * Disconnect: tells Hum (once, no retry), then forgets the connection here
 	 * whatever Hum answered.
 	 *
-	 * @return bool Whether Hum said it had disconnected too.
+	 * @return string What happened, for Admin_Page::notice(): disconnected (Hum
+	 *                confirmed), disconnected_here (no answer from Hum),
+	 *                disconnected_refused (Hum answered without confirming), or
+	 *                already_disconnected (there was nothing to tell Hum).
 	 */
-	public static function disconnect(): bool {
-		$told = false;
+	public static function disconnect(): string {
+		$outcome = self::CONNECTED === self::status() ? 'disconnected_here' : 'already_disconnected';
 
-		if ( self::CONNECTED === self::status() ) {
+		if ( 'disconnected_here' === $outcome ) {
 			$answer = Hum_Client::read_answer( Hum_Client::post( 'disconnect', array( 'reason' => 'disconnected_in_shop' ) ) );
-			$told   = $answer && $answer['success'] && ! empty( $answer['data']['disconnected'] );
+			if ( $answer ) {
+				$outcome = $answer['success'] && ! empty( $answer['data']['disconnected'] ) ? 'disconnected' : 'disconnected_refused';
+			}
 		}
 
 		self::clear();
 
-		return $told;
+		return $outcome;
 	}
 
 	/**
@@ -229,6 +252,9 @@ class Connection {
 	 * the code for the key and secret, saves them and checks in.
 	 * A wrong or expired state, a cancel or a refusal saves nothing.
 	 *
+	 * A second return while the first is still swapping the code (a refresh, a
+	 * second tab) leaves it alone and says it's still finishing.
+	 *
 	 * @param int   $user_id The WordPress user who came back.
 	 * @param array $query   The return address's query: code and state, or error and state.
 	 * @return string What happened, for Admin_Page::notice().
@@ -237,6 +263,10 @@ class Connection {
 		$pending = self::pending();
 		$entry   = $pending[ $user_id ] ?? null;
 		$state   = isset( $query['state'] ) && is_string( $query['state'] ) ? $query['state'] : '';
+
+		if ( is_array( $entry ) && '' === $entry['state'] ) {
+			return 'in_progress';
+		}
 
 		$state_ok = is_array( $entry )
 			&& '' !== $entry['state']
@@ -256,9 +286,16 @@ class Connection {
 		}
 
 		// Use the state up now, so the same return can't run twice. The
-		// verifier stays until Hum answers: Hum's connect/verify needs it.
-		$pending[ $user_id ]['state'] = '';
+		// verifier stays until Hum answers: Hum's connect/verify needs it, so it
+		// gets long enough for the whole exchange, however late the owner came back.
+		$pending[ $user_id ]['state']   = '';
+		$pending[ $user_id ]['expires'] = time() + self::EXCHANGE_SECONDS;
 		self::save_pending( $pending );
+
+		$before = self::details();
+		if ( function_exists( 'set_time_limit' ) ) {
+			set_time_limit( self::EXCHANGE_SECONDS );
+		}
 
 		$answer = Hum_Client::exchange(
 			array(
@@ -277,13 +314,26 @@ class Connection {
 			)
 		);
 
+		// Disconnect (here or from Hum) while the code was being swapped wins:
+		// it cleared the connection under way, so nothing is saved.
+		$interrupted = ! isset( self::pending()[ $user_id ] );
 		self::forget_pending( $user_id );
 
-		if ( is_wp_error( $answer ) ) {
-			return 'hum_for_woocommerce_bad_hum_url' === $answer->get_error_code() ? 'bad_hum_url' : 'no_answer';
+		if ( ! is_wp_error( $answer ) && $answer['success'] && $interrupted ) {
+			return 'interrupted';
 		}
 
-		if ( ! $answer['success'] ) {
+		if ( is_wp_error( $answer ) || ! $answer['success'] ) {
+			// Two returns at the same moment can both swap the code: one saves,
+			// the other is refused. Say what really happened.
+			if ( self::CONNECTED === self::status() && self::details() !== $before ) {
+				return 'connected';
+			}
+
+			if ( is_wp_error( $answer ) ) {
+				return 'hum_for_woocommerce_bad_hum_url' === $answer->get_error_code() ? 'bad_hum_url' : 'no_answer';
+			}
+
 			$code  = $answer['data']['code'] ?? '';
 			$known = array( 'invalid_code', 'challenge_failed', 'bad_rest_url', 'not_your_shop', 'already_connected', 'currency_mismatch', 'rate_limited' );
 
@@ -344,7 +394,8 @@ class Connection {
 	 */
 	public static function verifier_for( string $challenge ) {
 		foreach ( self::pending() as $entry ) {
-			if ( is_array( $entry ) && $entry['expires'] > time() && hash_equals( $entry['challenge'], $challenge ) ) {
+			// Only while its code is being swapped: that's when Hum asks.
+			if ( is_array( $entry ) && '' === $entry['state'] && $entry['expires'] > time() && hash_equals( $entry['challenge'], $challenge ) ) {
 				return $entry['verifier'];
 			}
 		}

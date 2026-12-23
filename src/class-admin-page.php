@@ -129,9 +129,7 @@ class Admin_Page {
 	public static function handle_disconnect() {
 		self::check( self::DISCONNECT );
 
-		$told = Connection::disconnect();
-
-		self::go( self::url( array( 'hum_notice' => $told ? 'disconnected' : 'disconnected_here' ) ) );
+		self::go( self::url( array( 'hum_notice' => Connection::disconnect() ) ) );
 	}
 
 	/**
@@ -247,6 +245,10 @@ class Admin_Page {
 			'bad_hum_url'          => array( 'error', __( 'HUM_FOR_WOOCOMMERCE_URL in wp-config.php must be an https address.', 'hum-for-woocommerce' ) . ' ' . __( 'Nothing was sent.', 'hum-for-woocommerce' ) ),
 			'disconnected'         => array( 'success', __( 'This shop is disconnected from Hum, and Hum has been told. Orders already in Hum stay there.', 'hum-for-woocommerce' ) ),
 			'disconnected_here'    => array( 'warning', __( 'This shop is disconnected here. Hum couldn\'t be reached, so it will find out the next time it calls the shop. Orders already in Hum stay there.', 'hum-for-woocommerce' ) ),
+			'disconnected_refused' => array( 'warning', __( 'This shop is disconnected here. Hum didn\'t confirm it had disconnected too, so check the shop in Hum. Orders already in Hum stay there.', 'hum-for-woocommerce' ) ),
+			'already_disconnected' => array( 'success', __( 'This shop is disconnected from Hum.', 'hum-for-woocommerce' ) ),
+			'in_progress'          => array( 'warning', __( 'Connecting is still finishing. Refresh this page in a minute.', 'hum-for-woocommerce' ) ),
+			'interrupted'          => array( 'warning', __( 'The shop was disconnected while it was connecting, so the connection wasn\'t saved. Click Connect to Hum to start again.', 'hum-for-woocommerce' ) ),
 			'copy_forgotten'       => array( 'success', __( 'This copy has forgotten its connection to Hum and will send nothing. The real shop is still connected.', 'hum-for-woocommerce' ) ),
 		);
 
@@ -313,6 +315,13 @@ class Admin_Page {
 			echo esc_html( sprintf( __( 'Connected %s.', 'hum-for-woocommerce' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $when ) ) );
 		}
 		echo '</p>';
+
+		if ( Connection::rest_url_changed() ) {
+			echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'Please connect again.', 'hum-for-woocommerce' ) . '</strong> ';
+			echo esc_html__( 'The address Hum uses to reach this shop has changed, usually because the permalink settings changed. Orders still go to Hum, but stock and dispatch updates from Hum stop until you connect again.', 'hum-for-woocommerce' ) . '</p>';
+			self::render_connect_button( __( 'Connect to Hum again', 'hum-for-woocommerce' ) );
+			echo '</div>';
+		}
 
 		if ( empty( $details['verified'] ) ) {
 			echo '<p>' . esc_html__( 'Hum couldn\'t reach the shop when it connected, so updates from Hum arrive every few minutes instead of straight away.', 'hum-for-woocommerce' ) . '</p>';

@@ -32,6 +32,13 @@ class Hum_Client {
 	public static $exchange_retry_delay = 3;
 
 	/**
+	 * Seconds each try of connect/exchange waits. Hum waits at most 5 for the
+	 * shop's connect/verify, so 10 is plenty, and three tries fit well inside
+	 * one admin page load.
+	 */
+	const EXCHANGE_TIMEOUT = 10;
+
+	/**
 	 * Signs and sends a call to Hum. Adds the envelope (id, plugin_version)
 	 * when the body doesn't have it. The body is encoded once, and those
 	 * exact bytes are signed and sent.
@@ -139,7 +146,7 @@ class Hum_Client {
 			}
 
 			$answer = self::read_answer(
-				self::request( $hum_url . self::API_PATH . 'connect/exchange', wp_get_environment_type(), array( 'Content-Type' => 'application/json' ), $json )
+				self::request( $hum_url . self::API_PATH . 'connect/exchange', wp_get_environment_type(), array( 'Content-Type' => 'application/json' ), $json, self::EXCHANGE_TIMEOUT )
 			);
 
 			$again = null === $answer || ( 409 === $answer['status'] && 'in_progress' === ( $answer['data']['code'] ?? '' ) );
@@ -189,11 +196,12 @@ class Hum_Client {
 	 * @param string $environment From wp_get_environment_type().
 	 * @param array  $headers     The headers.
 	 * @param string $json        The body.
+	 * @param int    $timeout     Seconds to wait: 15 for Hum, as the contract says.
 	 * @return array|WP_Error
 	 */
-	private static function request( string $url, string $environment, array $headers, string $json ) {
+	private static function request( string $url, string $environment, array $headers, string $json, int $timeout = 15 ) {
 		$args = array(
-			'timeout'     => 15,
+			'timeout'     => $timeout,
 			// Never follow a redirect: it could resend order data to an address
 			// that hasn't passed the https check.
 			'redirection' => 0,

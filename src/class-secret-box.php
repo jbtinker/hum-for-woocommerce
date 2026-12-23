@@ -10,9 +10,10 @@ namespace HumForWooCommerce;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Seals and opens the secret. The key comes from the site's salts in
- * wp-config.php, so a copy of the database alone can't read it. If the salts
- * change, open() gives null and the plugin asks the owner to connect again.
+ * Seals and opens the secret. The key comes from the site's salts, so when
+ * they're set in wp-config.php (as they normally are) a copy of the database
+ * alone can't read it. If the salts change, open() gives null and the plugin
+ * asks the owner to connect again.
  */
 class Secret_Box {
 

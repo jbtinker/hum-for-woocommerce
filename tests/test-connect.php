@@ -408,12 +408,87 @@ class Test_Connect extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'hum_confirm=disconnect', $page, 'No Disconnect that would tell Hum.' );
 	}
 
-	public function test_a_permalink_change_also_counts_as_moved() {
+	public function test_a_permalink_change_keeps_sending_and_asks_to_connect_again() {
 		$this->set_permalink_structure( '/%postname%/' );
 		hum_tests_connect();
 		$this->set_permalink_structure( '' );
 
-		$this->assertSame( Connection::MOVED, Connection::status() );
+		$this->assertSame( Connection::CONNECTED, Connection::status(), 'The same shop: not a copy.' );
+		$this->assertTrue( Connection::rest_url_changed() );
+
+		ob_start();
+		Admin_Page::render();
+		$page = ob_get_clean();
+
+		$this->assertStringContainsString( 'The address Hum uses to reach this shop has changed', $page );
+		$this->assertStringContainsString( 'value="' . Admin_Page::CONNECT . '"', $page );
+		$this->assertStringNotContainsString( 'Is this the real shop?', $page );
+		$this->assertStringNotContainsString( Admin_Page::FORGET, $page );
+	}
+
+	public function test_a_refresh_while_the_code_is_being_swapped_leaves_it_alone() {
+		$query  = $this->start();
+		$return = array(
+			'code'  => 'hcc_made_up',
+			'state' => $query['state'],
+		);
+
+		// While the first return is swapping the code, the browser comes back again.
+		$seen   = array();
+		$during = function ( $preempt ) use ( $return, &$seen ) {
+			if ( empty( $seen ) ) {
+				$pending          = get_option( Options::PENDING );
+				$seen             = array(
+					'second'    => Connection::finish( get_current_user_id(), $return ),
+					'challenge' => $pending[ get_current_user_id() ]['challenge'],
+					'expires'   => $pending[ get_current_user_id() ]['expires'],
+				);
+				$seen['verifier'] = Connection::verifier_for( $seen['challenge'] );
+			}
+			return $preempt;
+		};
+		add_filter( 'pre_http_request', $during, 0 );
+		$GLOBALS['hum_tests_http_answers'] = array( $this->exchange_answer(), hum_tests_hum_answer( 200, true, array() ) );
+
+		$first = Connection::finish( $this->user_id, $return );
+		remove_filter( 'pre_http_request', $during, 0 );
+
+		$this->assertSame( 'in_progress', $seen['second'] );
+		$this->assertNotEmpty( Admin_Page::notice( 'in_progress' ) );
+		$this->assertNotNull( $seen['verifier'], 'Hum\'s connect/verify still gets its answer.' );
+		$this->assertGreaterThan( time() + 60, $seen['expires'], 'The swap gets its own time, however late the owner came back.' );
+		$this->assertSame( 'connected', $first );
+		$this->assertSame( 'https://app.simplyhum.com/api/channels/woocommerce/v1/connect/exchange', $GLOBALS['hum_tests_plugin_calls'][0] );
+		$this->assertNotContains( 'https://app.simplyhum.com/api/channels/woocommerce/v1/connect/exchange', array_slice( $GLOBALS['hum_tests_plugin_calls'], 1 ), 'The code is swapped once.' );
+	}
+
+	public function test_connect_verify_is_not_answered_before_the_owner_comes_back() {
+		$this->start();
+		$challenge = get_option( Options::PENDING )[ $this->user_id ]['challenge'];
+
+		$this->assertNull( Connection::verifier_for( $challenge ) );
+	}
+
+	public function test_a_disconnect_while_connecting_saves_nothing() {
+		$query  = $this->start();
+		$during = function ( $preempt ) {
+			Connection::clear();
+			return $preempt;
+		};
+		add_filter( 'pre_http_request', $during, 0 );
+		$GLOBALS['hum_tests_http_answers'] = array( $this->exchange_answer() );
+
+		$result = Connection::finish(
+			$this->user_id,
+			array(
+				'code'  => 'hcc_made_up',
+				'state' => $query['state'],
+			)
+		);
+		remove_filter( 'pre_http_request', $during, 0 );
+
+		$this->assertSame( 'interrupted', $result );
+		$this->assert_nothing_saved();
 	}
 
 	public function test_disconnect_tells_hum_then_forgets_everything() {
@@ -421,7 +496,7 @@ class Test_Connect extends WP_UnitTestCase {
 		as_schedule_single_action( time() + HOUR_IN_SECONDS, 'hum_for_woocommerce_test_job', array(), 'hum-for-woocommerce' );
 		$GLOBALS['hum_tests_http_answers'] = array( hum_tests_hum_answer( 200, true, array( 'disconnected' => true ) ) );
 
-		$this->assertTrue( Connection::disconnect() );
+		$this->assertSame( 'disconnected', Connection::disconnect() );
 
 		$this->assertSame( array( 'https://app.simplyhum.com/api/channels/woocommerce/v1/disconnect' ), $GLOBALS['hum_tests_plugin_calls'] );
 		$args = $GLOBALS['hum_tests_plugin_call_args'][0];
@@ -439,11 +514,30 @@ class Test_Connect extends WP_UnitTestCase {
 		hum_tests_connect();
 		$GLOBALS['hum_tests_http_answers'] = array( array( 'error' => 'timed out' ) );
 
-		$this->assertFalse( Connection::disconnect() );
+		$this->assertSame( 'disconnected_here', Connection::disconnect() );
 		$this->assertSame( Connection::NOT_CONNECTED, Connection::status() );
 		$this->assertCount( 1, $GLOBALS['hum_tests_plugin_calls'], 'Tried once, never again.' );
 
 		$this->assertSame( 'warning', Admin_Page::notice( 'disconnected_here' )['type'] );
+	}
+
+	public function test_disconnect_says_so_when_hum_answers_without_confirming() {
+		hum_tests_connect();
+		$GLOBALS['hum_tests_http_answers'] = array( hum_tests_hum_answer( 401, false, array( 'code' => 'not_authorised' ) ) );
+
+		$this->assertSame( 'disconnected_refused', Connection::disconnect() );
+		$this->assertSame( Connection::NOT_CONNECTED, Connection::status() );
+		$this->assertNotEmpty( Admin_Page::notice( 'disconnected_refused' ) );
+	}
+
+	public function test_a_second_disconnect_sends_nothing_and_says_it_is_disconnected() {
+		hum_tests_connect();
+		$GLOBALS['hum_tests_http_answers'] = array( hum_tests_hum_answer( 200, true, array( 'disconnected' => true ) ) );
+		Connection::disconnect();
+
+		$this->assertSame( 'already_disconnected', Connection::disconnect() );
+		$this->assertCount( 1, $GLOBALS['hum_tests_plugin_calls'] );
+		$this->assertSame( 'success', Admin_Page::notice( 'already_disconnected' )['type'] );
 	}
 
 	public function test_the_connected_page_names_the_organisation_and_never_prints_the_secret() {
